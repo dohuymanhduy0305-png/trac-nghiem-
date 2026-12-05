@@ -24,6 +24,7 @@
     <div class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 shadow-sm mb-10">
         <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center">
             <h1 class="text-xl font-bold text-blue-600">Hệ Thống Trắc Nghiệm</h1>
+            <button onclick="restartQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">Làm lại (xáo trộn)</button>
             <div class="bg-blue-50 px-4 py-2 rounded-full border border-blue-100">
                 <span class="text-sm font-bold text-blue-700">Đúng: <span id="correct-count">0</span></span>
                 <span class="mx-2 text-gray-300">|</span>
@@ -280,7 +281,30 @@ const QUESTIONS = [
             });
         }
 
-        window.onload = renderQuiz;
+        // Xáo trộn ngẫu nhiên thứ tự câu hỏi (Fisher–Yates)
+        function shuffleQuestions() {
+            for (let i = QUESTIONS.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [QUESTIONS[i], QUESTIONS[j]] = [QUESTIONS[j], QUESTIONS[i]];
+            }
+        }
+
+        function startQuiz() {
+            shuffleQuestions();
+            correctScore = 0;
+            wrongScore = 0;
+            answeredQuestions.clear();
+            document.getElementById('correct-count').innerText = 0;
+            document.getElementById('wrong-count').innerText = 0;
+            renderQuiz();
+        }
+
+        function restartQuiz() {
+            startQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = startQuiz;
     </script>
 </body>
 </html>
