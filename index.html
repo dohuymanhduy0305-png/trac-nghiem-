@@ -1,310 +1,3958 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trắc Nghiệm Ôn Thi - Phân Tích Kiến Trúc & Thiết Kế CSDL</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-        .quiz-option { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
-        /* Hiệu ứng khi chọn đúng */
-        .correct { border-color: #22c55e !important; background-color: #f0fdf4 !important; }
-        .correct .opt-letter { background-color: #22c55e !important; color: white !important; border-color: #22c55e !important; }
-        /* Hiệu ứng khi chọn sai */
-        .wrong { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
-        .wrong .opt-letter { background-color: #ef4444 !important; color: white !important; border-color: #ef4444 !important; }
-        /* Chặn copy */
-        * { -webkit-user-select: none; user-select: none; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Dự Án TMĐT — Bản Hoàn Chỉnh Offline</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c687a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #fde68a;
+    }
+
+    button.danger {
+      color: var(--bad);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 24px auto;
+      padding: 0 20px 52px;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      min-width: 112px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .banner-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .card h2 {
+      margin: 6px 0 6px;
+      font-size: 17px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      background: #e2e8f0;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .quiz-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .q-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 18px;
+    }
+
+    .opts {
+      display: grid;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      font-weight: 500;
+    }
+
+    .opt-key {
+      flex: 0 0 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .opt-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: var(--bad);
+      font-weight: 600;
+    }
+
+    .explain {
+      margin-top: 18px;
+      padding: 15px 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 14px;
+    }
+
+    .quiz-nav {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .score-big {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 740px;
+      width: 100%;
+      max-height: 85vh;
+      overflow: auto;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .formula-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fafcff;
+    }
+
+    .formula-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: #eef2ff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 6px 0;
+      display: block;
+      white-space: pre-wrap;
+    }
+  </style>
 </head>
-<body class="pb-20">
-
-    <div class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 shadow-sm mb-10">
-        <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-blue-600">Hệ Thống Trắc Nghiệm</h1>
-            <button onclick="restartQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">Làm lại (xáo trộn)</button>
-            <div class="bg-blue-50 px-4 py-2 rounded-full border border-blue-100">
-                <span class="text-sm font-bold text-blue-700">Đúng: <span id="correct-count">0</span></span>
-                <span class="mx-2 text-gray-300">|</span>
-                <span class="text-sm font-bold text-red-600">Sai: <span id="wrong-count">0</span></span>
-            </div>
-        </div>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Ôn Tập Dự Án TMĐT</span>
+        <span class="badge">Offline HTML</span>
+      </div>
+      <div class="actions">
+        <button id="btnHome">Trang chủ</button>
+        <button id="btnWrong" class="warn">Ôn câu sai</button>
+        <button id="btnFormulas">Bảng công thức</button>
+        <button id="btnReset" class="danger">Xóa tiến độ</button>
+      </div>
     </div>
+  </header>
 
-    <div id="quiz-container" class="max-w-4xl mx-auto px-6 space-y-8">
+  <main class="container" id="app"></main>
+
+  <div class="modal-backdrop" id="formulaModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:18px;">Bảng Công Thức Ôn Thi Nhanh</h2>
+        <button id="btnCloseModal">Đóng</button>
+      </div>
+      <div id="formulaList"></div>
     </div>
+  </div>
 
-    <script>
-const QUESTIONS = [
-  // ───────────── CÂU 1 – 10 ─────────────
-  { q: "Khách để lại đánh giá 1 sao: 'Áo phai màu sau lần giặt đầu'. Phản hồi công khai phù hợp nhất?",
-    options: ["Phản bác công khai rằng khách giặt sai hướng dẫn", "Xin lỗi, đề xuất đổi mới, mời nhắn riêng xử lý", "Không phản hồi, chờ đánh giá tốt khác đẩy xuống", "Ẩn đánh giá đi"], ans: 1 },
-  { q: "Theo checklist creative, 3 giây đầu của video quảng cáo TikTok nên có gì?",
-    options: ["Màn hình đen vài giây để tạo cảm giác kịch tính", "Thông tin pháp lý và giấy phép của doanh nghiệp", "Logo và tên công ty xuất hiện trọn 3 giây", "Hook gây chú ý: vấn đề hoặc kết quả bất ngờ"], ans: 3 },
-  { q: "Một nhóm dự định livestream bán thực phẩm chức năng, cam kết 'chữa khỏi tiểu đường'. Rủi ro pháp lý lớn nhất là gì?",
-    options: ["Quảng cáo sai sự thật về công dụng chữa bệnh", "Không thuê MC chuyên nghiệp dẫn chương trình", "Phát trực tiếp bằng điện thoại cá nhân", "Livestream kéo dài quá 2 giờ liên tục"], ans: 0 },
-  { q: "Ngành thời trang online có tỷ lệ hoàn 15%. Vì sao thiết kế Reverse Logistics là quyết định chiến lược chứ không chỉ vận hành?",
-    options: ["Vì đơn vị vận chuyển chịu toàn bộ chi phí của hàng hoàn trả", "Vì luật bắt buộc nhận mọi hàng hoàn", "Vì chỉ liên quan đến bộ phận kho, không ảnh hưởng bộ phận khác", "Vì tác động đến biên lợi nhuận, tồn kho và mua lại"], ans: 3 },
-  { q: "Ước lượng PERT cho công việc: Lạc quan 2, Khả dĩ nhất 5, Bi quan 14 ngày. Thời gian kỳ vọng là bao nhiêu?",
-    options: ["7 ngày", "6 ngày", "8 ngày", "5 ngày"], ans: 1 },
-  { q: "Shop có 2.000 khách; 15% nhóm 'Champions' tạo 55% doanh thu. Với ngân sách CRM có hạn, ưu tiên nào hợp lý nhất?",
-    options: ["Dồn ngân sách kích hoạt nhóm khách chỉ mua một lần", "Giữ chân và kích hoạt giới thiệu từ Champions", "Chia đều ngân sách cho toàn bộ 2.000 khách hàng", "Giảm giá sâu cho tất cả khách để tăng số lượng đơn"], ans: 1 },
-  { q: "Giá vốn hàng bán năm 1,2 tỷ, tồn kho bình quân 200 triệu. Vòng quay tồn kho và số ngày tồn kho xấp xỉ?",
-    options: ["6 vòng/năm, khoảng 61 ngày", "0,17 vòng/năm, khoảng 2.190 ngày", "12 vòng/năm, khoảng 30 ngày", "6 vòng/năm, khoảng 6 ngày"], ans: 0 },
-  { q: "KPI nào phù hợp nhất để đo giai đoạn 'Ask' trong phễu 5As?",
-    options: ["Tỷ lệ khách mua lại sau 90 ngày", "Số lượt hiển thị quảng cáo mỗi ngày", "Doanh thu thuần theo từng tháng", "Số tin nhắn hỏi tư vấn"], ans: 3 },
-  { q: "Shop có 95% traffic từ quảng cáo trả phí. Rủi ro chiến lược lớn nhất là gì?",
-    options: ["Chi phí làm SEO tăng cao do cạnh tranh từ khóa", "Cắt ngân sách là traffic gần như về 0", "Shop sẽ có quá nhiều khách hàng mới cùng lúc", "Khách hàng trung thành tăng nhanh hơn năng lực phục vụ"], ans: 1 },
-  { q: "PV = 100 triệu, EV = 80 triệu, AC = 90 triệu. SPI và CPI lần lượt là?",
-    options: ["1,25 và 1,13", "0,90 và 1,11", "0,89 và 0,80", "0,80 và 0,89"], ans: 3 },
+  <script>
+    const ALL_SESSION = 60;
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const STORE_KEY = 'tmdt_quiz_offline_v1';
 
-  // ───────────── CÂU 11 – 19 ─────────────
-  { q: "Áo khoác chống UV có giá vốn 120.000đ; khách mục tiêu sẵn sàng trả 450.000đ vì cảm nhận độ bền, thiết kế. Phương pháp định giá nên dùng?",
-    options: ["Loss Leader", "Định giá theo đối thủ rẻ nhất", "Value-Based Pricing", "Cost-Plus với markup 30%"], ans: 2 },
-  { q: "Cuối mỗi ngày, đơn tồn chưa xử lý tăng dần dù nhân sự đủ. Sau khi khảo sát, đa số thời gian mất ở khâu tìm hàng. Cải tiến đúng?",
-    options: ["Tuyển thêm nhân sự đóng gói cho ca chiều", "Kéo dài giờ làm của nhân viên kho thêm 2 giờ", "Giảm quảng cáo để số đơn mỗi ngày ít đi", "Sắp kho theo ABC, gắn mã vị trí"], ans: 3 },
-  { q: "Chi phí thực tế vượt kế hoạch 25%, chủ yếu ở hạng mục quảng cáo, nhưng doanh thu cũng vượt 30%. Cách đánh giá đúng?",
-    options: ["Đánh giá thành công vì doanh thu vượt kế hoạch nhiều hơn chi phí", "Không cần phân tích thêm", "Đánh giá thất bại vì chi phí vượt 25% so với ngân sách được duyệt", "Xét CAC và lợi nhuận trên mỗi đồng ads"], ans: 3 },
-  { q: "Shop trên Shopee muốn sản phẩm xuất hiện khi khách tìm 'kem chống nắng da dầu'. Công cụ quảng cáo nội sàn phù hợp?",
-    options: ["Livestream không chạy quảng cáo nội sàn", "Quảng cáo Khám phá hiển thị ở trang chủ", "Quảng cáo Tìm kiếm theo từ khóa", "Voucher theo dõi shop"], ans: 2 },
-  { q: "Kỹ thuật nào giúp nhóm nhận diện rủi ro hiệu quả ở buổi đầu lập kế hoạch?",
-    options: ["Đếm lượt like trên fanpage", "Brainstorm theo nhánh WBS", "Tính ROI cuối kỳ của dự án", "Viết Executive Summary trước"], ans: 1 },
-  // [ĐÃ SỬA] Câu gốc viết "Từ ví dụ trên" – thiếu dữ kiện khi đứng một mình.
-  { q: "Một dự án có hai đường: A-B-D tổng 10 ngày (đường găng) và A-C-D tổng 9 ngày. Công việc C có slack bao nhiêu?",
-    options: ["2 ngày", "0 ngày", "1 ngày", "4 ngày"], ans: 2 },
-  { q: "Ma trận cạnh tranh cho thấy shop của nhóm thua đối thủ về giá và tốc độ giao, nhưng vượt trội về tư vấn size và đổi trả. Chiến lược hợp lý nhất?",
-    options: ["Định vị bằng sự an tâm khi mua, không đua giá", "Giảm giá thấp hơn đối thủ 15% để giành lại thị phần", "Đầu tư kho bãi để giao nhanh hơn đối thủ trong 3 tháng", "Sao chép danh mục đối thủ"], ans: 0 },
-  { q: "Nhóm test đồng thời đổi ảnh, giá và nút CTA giữa bản A và B; B thắng. Hạn chế lớn nhất?",
-    options: ["Bản B chắc chắn tốt hơn ở mọi khía cạnh", "Thử nghiệm hợp lệ, có thể nhân rộng ngay", "Không biết yếu tố nào tạo ra khác biệt", "Cần đổi thêm nhiều yếu tố ở vòng tiếp theo"], ans: 2 },
-  { q: "Quảng cáo có CTR rất thấp (0,3%) và CPM bình thường. Nguyên nhân khả dĩ nhất?",
-    options: ["Creative chưa đủ thu hút đối tượng", "Trang thanh toán bị lỗi khi khách bấm mua", "Phí vận chuyển cao khiến khách bỏ giỏ hàng", "Kho đã hết hàng nên khách không đặt được"], ans: 0 },
+    const CHAPTERS = {
+      1: { name: 'Tổng quan & Khởi tạo dự án TMĐT' },
+      2: { name: 'Mô hình kinh doanh & Chiến lược kênh' },
+      3: { name: 'Khách hàng, Insight, Định vị & Định giá' },
+      4: { name: 'Phân tích môi trường, Rủi ro, Pháp lý & Logistics' },
+      5: { name: 'Phạm vi (WBS), Tiến độ (PERT/CPM), RACI & Ngân sách' },
+      6: { name: 'Marketing số, SEO/Ads, KOL/KOC & Chỉ số KPI' },
+      7: { name: 'Kho vận, Fulfillment, CSKH & Thử nghiệm ra mắt' },
+      8: { name: 'Đánh giá hiệu quả (ROI/EVM), PDCA & Tổng kết dự án' }
+    };
 
-  // ───────────── CÂU 20 – 28 ─────────────
-  { q: "Nhóm sinh viên không có lập trình viên, cần ra mắt MVP trong 2 tuần, ngân sách thấp. Lựa chọn nền tảng hợp lý nhất?",
-    options: ["Thuê công ty làm app iOS/Android riêng", "Dựng WooCommerce trên VPS tự cấu hình", "Tự code website bằng React và Node.js", "Dùng SaaS hoặc mở shop trên sàn"], ans: 3 },
-  { q: "WBS của nhóm được tổ chức theo phòng ban (Marketing / Kỹ thuật / Vận hành) và gồm cả 'họp nhóm thứ 2'. Nhận xét đúng nhất?",
-    options: ["Đúng chuẩn vì chia theo phòng ban giúp giao việc dễ dàng nhất", "Nên chia theo sản phẩm bàn giao, gom họp vào nhánh QLDA", "Cần loại bỏ hết các công việc quản lý dự án ra khỏi WBS", "Nên chia theo tên thành viên để rõ trách nhiệm từng người"], ans: 1 },
-  { q: "Timeline Analysis cho thấy mỗi lần chờ duyệt nội dung mất 3–4 ngày. Đây là loại vấn đề gì và cách xử lý?",
-    options: ["Lỗi kỹ thuật — chuyển sang nền tảng khác", "Thiếu sản phẩm — nhập thêm hàng mới", "Nghẽn khâu duyệt — đặt hạn duyệt", "Thiếu ngân sách — xin cấp thêm kinh phí"], ans: 2 },
-  { q: "Thêm 'mua kèm giảm 10%' làm AOV tăng 15% nhưng CR giảm 12%. Đánh giá đúng nhất?",
-    options: ["Chắc chắn thất bại vì tỷ lệ chuyển đổi đã giảm 12% so với trước", "Không cần đánh giá thêm vì hai chỉ số tăng giảm bù trừ cho nhau", "Cần so sánh lợi nhuận trên mỗi lượt truy cập", "Chắc chắn thành công vì giá trị trung bình mỗi đơn hàng đã tăng 15%"], ans: 2 },
-  { q: "Biên lợi nhuận gộp của sản phẩm là 30%. ROAS tối thiểu để quảng cáo không lỗ (chưa tính chi phí khác) là bao nhiêu?",
-    options: ["Khoảng 1,3", "Khoảng 1,0", "Khoảng 0,3", "Xấp xỉ 3,3"], ans: 3 },
-  { q: "Vì sao PDCA đặt bước 'Do' ở quy mô nhỏ (pilot) thay vì áp dụng ngay toàn bộ?",
-    options: ["Vì bước này không cần đo lường kết quả", "Vì nhóm không đủ nhân sự triển khai toàn bộ", "Để sai thì chi phí sửa nhỏ", "Vì quy định pháp luật bắt buộc phải thử nghiệm"], ans: 2 },
-  { q: "Để giảm nguy cơ hàng bị vỡ, shop gốm dùng hộp carton 5 lớp và chèn xốp. Đây là chiến lược gì?",
-    options: ["Chấp nhận (Accept)", "Né tránh (Avoid)", "Giảm thiểu (Mitigate)", "Chuyển giao (Transfer)"], ans: 2 },
-  { q: "Nhóm hoàn thành Risk Register ở tuần 1 và không mở lại cho đến cuối kỳ. Sai sót là gì?",
-    options: ["Đã làm đúng quy trình vì rủi ro đã được nhận diện đầy đủ", "Lập Risk Register quá sớm khi chưa có dữ liệu thực tế", "Bỏ qua bước giám sát — rủi ro thay đổi theo tiến trình", "Dự án nhỏ không cần có Risk Register"], ans: 2 },
-  { q: "Dự án báo lãi trên giấy nhờ doanh thu COD lớn, nhưng thường thiếu tiền trả nhà cung cấp. Nguyên nhân hợp lý nhất?",
-    options: ["Tiền bị giam ở COD và tồn kho", "Giá bán đang cao hơn đối thủ cạnh tranh", "Doanh thu bị ghi nhận sai kỳ kế toán", "Nhân sự quá ít để xử lý toàn bộ đơn hàng"], ans: 0 },
+    const FORMULAS = [
+      {
+        title: 'Chỉ số EVM (SPI, CPI)',
+        eq: 'SPI = EV / PV   |   CPI = EV / AC',
+        note: 'SPI < 1: chậm tiến độ; CPI < 1: vượt ngân sách.'
+      },
+      {
+        title: 'Runway & Dòng tiền ròng',
+        eq: 'Net Burn = Chi phí/tháng - Doanh thu/tháng\nRunway = Tiền mặt hiện có / Net Burn',
+        note: 'Số tháng dự án duy trì được trước khi cạn tiền mặt.'
+      },
+      {
+        title: 'CLV (LTV) & CAC',
+        eq: 'CLV = AOV × Tần suất mua/năm × Số năm gắn bó\nCAC = Tổng chi phí MKT & Bán hàng / Số KH mới',
+        note: 'Tỷ lệ LTV / CAC khỏe mạnh thường được kỳ vọng >= 3.'
+      },
+      {
+        title: 'CR, AOV & ROAS',
+        eq: 'CR = (Đơn hàng / Traffic) × 100%\nAOV = Tổng doanh thu / Tổng đơn hàng\nROAS = Doanh thu từ Ads / Chi phí Ads',
+        note: 'ROAS hòa vốn xấp xỉ 1 / Biên lợi nhuận gộp.'
+      },
+      {
+        title: 'Điểm hòa vốn (BEP), ROI & Tồn kho',
+        eq: 'Q_BEP = Định phí / (Giá bán - Biến phí đơn vị)\nROI = ((Lợi ích - Chi phí) / Chi phí) × 100%\nĐộ chính xác tồn kho = (Thực tế / Hệ thống) × 100%',
+        note: 'Dùng đánh giá quy mô hòa vốn, hiệu quả đầu tư và kiểm soát kho.'
+      }
+    ];
 
-  // ───────────── CÂU 29 – 35 ─────────────
-  { q: "Yếu tố nào trên trang chi tiết sản phẩm (PDP) giảm trực tiếp tỷ lệ hoàn hàng do sai size?",
-    options: ["Banner khuyến mãi lớn ở đầu trang", "Nút chia sẻ lên các mạng xã hội", "Đồng hồ đếm ngược thời gian ưu đãi", "Bảng size theo số đo thật"], ans: 3 },
-  { q: "Để kiểm chứng giả thuyết 'khách sẵn sàng trả 350k cho áo có chất liệu tái chế', cách làm thực tế nhanh và đáng tin nhất?",
-    options: ["Tra cứu giá trung bình các sản phẩm tương tự trên Google", "Mở đặt trước ở giá 350k và đo tỷ lệ đặt", "Hỏi ý kiến bạn bè trong nhóm xem họ có thích không", "Tính giá vốn sản phẩm rồi cộng thêm 50% lợi nhuận"], ans: 1 },
-  { q: "Hướng khác biệt hóa nào khó bị đối thủ sao chép nhất đối với một startup thời trang?",
-    options: ["Miễn phí vận chuyển toàn quốc cho mọi đơn hàng", "Cộng đồng khách hàng có chung giá trị", "Giảm giá 20% vào mỗi cuối tuần cho khách mới", "Cam kết giao hàng trong 24 giờ tại nội thành"], ans: 1 },
-  { q: "Dữ liệu hoàn hàng: 60% lý do 'không vừa size', tập trung ở 3 mẫu quần jean. Hành động ưu tiên?",
-    options: ["Đo lại form 3 mẫu, cập nhật bảng size", "Siết chính sách đổi trả", "Ngừng bán toàn bộ dòng quần jean trên mọi kênh", "Tăng giá 3 mẫu đó để bù chi phí vận chuyển hai chiều"], ans: 0 },
-  // [LƯU Ý] Luật TMĐT 2025 (số 122/2025/QH15) có hiệu lực từ 01/07/2026; cơ quan quản lý nay là Sở Công Thương.
-  // Hãy đối chiếu lại với tài liệu/giáo trình của lớp xem còn dùng cơ chế "thông báo" hay không.
-  { q: "Shop tự xây website bán hàng (không phải sàn) cho thương nhân. Nghĩa vụ hành chính cơ bản với cơ quan quản lý ngành Công Thương là gì?",
-    options: ["Xin giấy phép mạng xã hội", "Không cần thực hiện gì", "Đăng ký website cung cấp dịch vụ sàn", "Thông báo website TMĐT bán hàng"], ans: 3 },
-  { q: "Công việc 'Duyệt nội dung quảng cáo': Minh viết, Lan phê duyệt cuối, Hùng (pháp chế) góp ý, cả nhóm được báo kết quả. Phân vai RACI đúng?",
-    options: ["Minh: C, Lan: I, Hùng: A, nhóm: R", "Minh: R, Lan: R, Hùng: R, nhóm: R", "Minh: R, Lan: A, Hùng: C, nhóm: I", "Minh: A, Lan: R, Hùng: I, nhóm: C"], ans: 2 },
-  { q: "Câu nào phù hợp nhất cho Executive Summary?",
-    options: ["Sau 8 tuần đạt 312 đơn (104% KH), ROI 37,8%; đề xuất mở TikTok Shop", "Nhóm chúng em đã rất cố gắng và học được rất nhiều điều bổ ích qua dự án", "Dưới đây là toàn bộ quá trình làm việc của nhóm từ tuần 1 đến tuần 8", "Thương mại điện tử là xu hướng tất yếu của thời đại số trong những năm tới"], ans: 0 },
-
-  // ───────────── CÂU 36 – 43 ─────────────
-  { q: "Tiêu đề slide nào theo nguyên tắc 'Headline Slide'?",
-    options: ["TikTok đem về 58% đơn", "Biểu đồ tỷ trọng đơn hàng", "Slide 7 — Phân tích số liệu", "Kết quả các kênh bán hàng của dự án"], ans: 0 },
-  { q: "Công việc 'thiết kế banner' có slack 4 ngày bị trễ 2 ngày; 'tích hợp cổng thanh toán' (slack 0) trễ 1 ngày. PM nên ưu tiên xử lý việc nào?",
-    options: ["Cổng thanh toán, vì thuộc đường găng", "Thiết kế banner, vì đang trễ nhiều ngày hơn", "Không cần xử lý, vì tổng trễ chưa đến 1 tuần", "Cả hai như nhau"], ans: 0 },
-  // [ĐÃ SỬA] Đồng nhất tiền tố "..." ở cả 4 đáp án.
-  { q: "Link nào được gắn UTM đúng cho bài đăng của KOC tên Mai trên TikTok?",
-    options: ["...?source=tiktok-tot&medium=koc-hay&campaign=he&content=mai", "...?utm_source=tiktok&utm_medium=koc&utm_campaign=he26&utm_content=mai", "...#tiktok #koc #mai #he2026 #fashionfirst #sale", "...?utm_source=mai&utm_medium=mai&utm_campaign=mai&utm_content=mai"], ans: 1 },
-  { q: "Một nhóm viết PESTEL: 'Kinh tế Việt Nam tăng trưởng 6%'. Theo giáo trình, câu này còn thiếu gì?",
-    options: ["Nguồn trích dẫn số liệu từ World Bank", "Bảng so sánh với Thái Lan và Indonesia", "Biểu đồ minh họa tăng trưởng 5 năm qua", "Tác động và hành động đề xuất"], ans: 3 },
-  { q: "Vòng quay tồn kho của shop thời trang giảm từ 8 xuống 4 trong khi doanh thu không đổi. Diễn giải đúng?",
-    options: ["Tồn kho bình quân đã tăng gấp đôi", "Hiệu quả quản lý kho được cải thiện rõ rệt", "Không có ý nghĩa vì doanh thu không thay đổi", "Bán nhanh gấp đôi"], ans: 0 },
-  { q: "Thương hiệu D2C cao cấp muốn kiểm soát trải nghiệm và dữ liệu khách, đã có cộng đồng sẵn. Chiến lược kênh phù hợp nhất?",
-    options: ["Chỉ bán trên một sàn có tệp khách giá rẻ", "Chỉ bán qua đại lý", "Chỉ bán qua các nhóm chợ trên mạng xã hội", "Website là trung tâm, sàn là kênh phụ"], ans: 3 },
-  { q: "Nhóm quyết định không bán mỹ phẩm xách tay vì rủi ro hàng không rõ nguồn gốc bị khóa shop. Đây là chiến lược gì?",
-    options: ["Chấp nhận (Accept)", "Chuyển giao (Transfer)", "Giảm thiểu (Mitigate)", "Né tránh (Avoid)"], ans: 3 },
-  { q: "Website mới ra mắt, độ uy tín tên miền thấp. Chiến lược từ khóa nào thực tế nhất?",
-    options: ["Tạm không làm SEO, chờ tên miền đủ 1 năm tuổi", "Chỉ làm từ khóa tiếng Anh để ít đối thủ hơn", "Tập trung từ khóa dài ít cạnh tranh", "Cạnh tranh ngay từ khóa ngắn 'thời trang nữ'"], ans: 2 },
-
-  // ───────────── CÂU 44 – 51 ─────────────
-  { q: "Một shop bán máy pha cà phê gần giá vốn và kiếm lời từ viên nén chỉ tương thích với máy. Rủi ro lớn nhất của mô hình này là gì?",
-    options: ["Chi phí vận chuyển viên nén thấp làm giảm biên lợi nhuận", "Khách không cần hướng dẫn nên ít tương tác với thương hiệu", "Viên nén tương thích giá rẻ của bên thứ ba xuất hiện", "Khách mua máy quá nhiều khiến kho không đáp ứng kịp"], ans: 2 },
-  { q: "Dự án liên tục thêm 'chỉ một chút nữa' mà không điều chỉnh thời gian, nguồn lực. Hệ quả điển hình và nguyên nhân gốc là gì?",
-    options: ["Tiết kiệm chi phí; do tận dụng nguồn lực sẵn có", "Chất lượng tăng; do nhóm làm việc chăm chỉ hơn", "Trễ hạn, vượt chi; do không kiểm soát thay đổi", "Không ảnh hưởng; do mỗi thay đổi đều rất nhỏ"], ans: 2 },
-  { q: "Một SOP xử lý đơn hàng tốt cần có những thành phần nào?",
-    options: ["Lịch sử thành lập công ty và tầm nhìn sứ mệnh thương hiệu", "Mục đích, các bước, người phụ trách, thời hạn", "Danh sách khách hàng VIP và lịch sử mua hàng của họ", "Chỉ cần một câu chỉ đạo: 'xử lý đơn nhanh và chính xác'"], ans: 1 },
-  { q: "Một hoạt động trong RACI không có ai mang chữ 'R'. Điều gì nhiều khả năng xảy ra?",
-    options: ["Không ai thực sự làm việc đó", "Người A tự động đảm nhận phần thực hiện", "Chi phí của hoạt động đó sẽ giảm xuống", "Công việc được hoàn thành nhanh hơn"], ans: 0 },
-  { q: "Dự báo: 10.000 lượt truy cập/tháng, CR 1,5%, AOV 280k. Doanh thu dự kiến là?",
-    options: ["15 triệu đồng", "28 triệu đồng", "4,2 triệu đồng", "42 triệu đồng"], ans: 3 },
-  { q: "Một shop cà phê đặc sản áp dụng Hero–Hub–Help. Nội dung nào phù hợp với vai trò 'Help'?",
-    options: ["Chiến dịch ra mắt dòng Geisha giới hạn", "Series livestream thử vị mỗi tối thứ Sáu", "Video 'Pha phin đúng tỷ lệ cho người mới'", "Phim ngắn hành trình hạt cà phê từ Cầu Đất"], ans: 2 },
-  { q: "Đánh giá teamwork cho thấy 2/5 thành viên đóng góp 75% khối lượng. Kiến nghị cho giai đoạn 2 hợp lý nhất?",
-    options: ["Giữ nguyên cách phân công vì kết quả dự án vẫn đạt mục tiêu", "Phân công lại theo RACI, theo dõi hằng tuần", "Giao toàn bộ công việc cho 2 thành viên tích cực để chắc chắn", "Loại 3 thành viên còn lại"], ans: 1 },
-  { q: "Dự án A: ROI 40% trong 12 tháng. Dự án B: ROI 25% trong 3 tháng. Nhận định đúng nhất?",
-    options: ["A luôn tốt hơn vì có tỷ lệ ROI cao hơn", "Cần quy đổi theo thời gian mới so được", "Không thể so sánh hai dự án khác nhau", "B luôn kém hơn vì ROI chỉ đạt 25%"], ans: 1 },
-
-  // ───────────── CÂU 52 – 59 ─────────────
-  { q: "Trong soft launch với 20 khách, nhóm nên thu thập thông tin gì là quan trọng nhất?",
-    options: ["Ý kiến của khách về logo của đối thủ", "Điểm vướng khi đặt, nhận hàng", "Số lượt thích bài đăng giới thiệu shop", "Màu sắc và kiểu dáng khách yêu thích"], ans: 1 },
-  { q: "Sau phân tích, nhóm thấy pháp lý có rủi ro cao với ngành hàng đã chọn (mỹ phẩm tự pha chế, chưa công bố). Quyết định đúng nhất?",
-    options: ["Công bố sản phẩm trước hoặc đổi ngành hàng", "Vẫn bán bình thường, xử lý khi bị kiểm tra", "Chỉ bán cho người quen để giảm rủi ro pháp lý", "Bán qua tài khoản cá nhân để tránh bị kiểm tra"], ans: 0 },
-  { q: "Tuần đầu ra mắt, nhóm dồn 80% ngân sách 3 tháng vào một chiến dịch duy nhất. Nhận định đúng?",
-    options: ["Rủi ro vì chưa có dữ liệu để biết kênh hiệu quả", "Bắt buộc theo quy định sàn đối với shop mới mở", "Không ảnh hưởng vì tổng ngân sách đã được phê duyệt", "Tốt vì tạo được tiếng vang lớn nhất ngay từ ngày đầu"], ans: 0 },
-  { q: "Doanh thu kế hoạch tháng 1 của nhóm là 200 triệu từ shop mới chưa có khách. Đánh giá đúng nhất?",
-    options: ["Nên tăng thêm để tạo động lực cho nhóm", "Thiếu căn cứ traffic × CR × AOV", "Hợp lý nếu nhóm có quyết tâm cao", "Không cần căn cứ vì chỉ là con số dự báo"], ans: 1 },
-  { q: "Quảng cáo có CTR 3% (cao) nhưng tỷ lệ chuyển đổi trên trang chỉ 0,2%. Nơi cần chẩn đoán đầu tiên là?",
-    options: ["Ngân sách quá thấp", "Trang đích sau khi khách click", "Hình ảnh và tiêu đề mẫu quảng cáo", "Đối tượng nhắm mục tiêu quá rộng"], ans: 1 },
-  { q: "Ngành hàng mỹ phẩm, khách cần đọc nhiều thông tin thành phần trước khi mua. Kết hợp kênh nào hợp lý nhất?",
-    options: ["Chỉ in catalog giấy phát tại các trung tâm thương mại", "SEO/blog thành phần + video review KOC + retargeting", "Chỉ chạy banner hiển thị trên các báo điện tử lớn", "Chỉ gửi SMS hàng loạt đến danh sách số điện thoại"], ans: 1 },
-  { q: "Một nhóm dừng 5 Whys ở câu trả lời 'Do nhân viên bất cẩn'. Vì sao đây thường chưa phải nguyên nhân gốc?",
-    options: ["Vì đã hỏi đủ 5 lần 'tại sao' theo đúng quy tắc", "Vì nhân viên luôn đúng, lỗi chỉ đến từ khách hàng", "Vì 5 Whys chỉ áp dụng cho lỗi máy móc, thiết bị", "Chưa chỉ ra lỗ hổng của quy trình"], ans: 3 },
-  { q: "LTV = 960k, CAC = 450k. Đánh giá đúng về mô hình?",
-    options: ["Rất tốt vì LTV lớn hơn CAC nên chắc chắn sinh lời bền vững", "Đang lỗ nặng, cần dừng toàn bộ hoạt động quảng cáo", "Không đủ dữ liệu để đưa ra bất kỳ đánh giá nào", "Tỷ lệ ~2,1 — dưới ngưỡng 3, cần giảm CAC hoặc tăng LTV"], ans: 3 },
-
-  // ───────────── CÂU 60 – 64 ─────────────
-  // [ĐÃ SỬA] Câu gốc viết "Với ví dụ BEP 300 sp/tháng" – thiếu dữ kiện. Bổ sung: giá 250k, biến phí 150k, định phí 30 triệu.
-  // Kiểm: 30.000k / (225k − 150k) = 400 sp.
-  { q: "Một sản phẩm giá 250k, biến phí 150k/sp, định phí 30 triệu/tháng (BEP = 300 sp/tháng). Nếu giảm giá 10% (còn 225k) để kích cầu, sản lượng hòa vốn mới là bao nhiêu và hàm ý gì?",
-    options: ["300 sp — giá đổi nhưng định phí giữ nguyên", "330 sp — tăng không đáng kể so với trước", "400 sp — áp lực sản lượng tăng 1/3", "270 sp — dễ hòa vốn hơn"], ans: 2 },
-  { q: "Sau 4 tuần, CAC Facebook tăng từ 60k lên 140k dù không đổi target. Nguyên nhân khả dĩ và hành động?",
-    options: ["Website bị sập — cần gọi đội kỹ thuật kiểm tra", "Mẫu quảng cáo bị nhàm — cần làm mới", "Giá sản phẩm quá rẻ — nên tăng giá để lọc khách", "SEO đang kém — cần viết thêm nhiều bài blog"], ans: 1 },
-  { q: "SKU nhóm C chiếm 50% số mã nhưng chỉ 5% doanh thu, chiếm nhiều diện tích. Hướng xử lý hợp lý?",
-    options: ["Đặt nhóm C gần khu đóng gói để lấy hàng nhanh", "Ưu tiên ngân sách quảng cáo cho nhóm C trước", "Giảm tồn, nhập theo đơn, thanh lý mã chậm", "Nhập thêm hàng để đủ màu, đủ size cho khách chọn"], ans: 2 },
-  { q: "Khách hàng trung bình mua 4 lần/năm, AOV 300k, biên lợi nhuận gộp 40%, gắn bó 2 năm. LTV (theo lợi nhuận gộp) là?",
-    options: ["960.000đ", "1.200.000đ", "480.000đ", "2.400.000đ"], ans: 0 },
-  { q: "Kho đếm thực tế 1.940 sản phẩm, hệ thống ghi 2.000. Độ chính xác tồn kho và hành động đúng là gì?",
-    options: ["60% — kiểm kê lại toàn bộ kho ngay hôm nay", "103% — không cần xử lý vì sai số nhỏ", "97% — kiểm kê vòng và tìm nguyên nhân lệch", "97% — điều chỉnh hệ thống cho khớp rồi bỏ qua"], ans: 2 },
-
-  // ───────────── CÂU 65 – 70 ─────────────
-  { q: "Mục tiêu CR là 2%, thực tế 1,7%. Ngưỡng quy ước: ≥ 95% mục tiêu là Green, 80–95% là Amber, < 80% là Red. Trạng thái là gì?",
-    options: ["Red (đạt 70% mục tiêu)", "Green vì chênh lệch chỉ 0,3%", "Green (đạt 98% mục tiêu)", "Amber (đạt 85% mục tiêu)"], ans: 3 },
-  { q: "Trong ma trận so sánh cạnh tranh có trọng số, tiêu chí 'Giá' có trọng số 0,3, shop A được 4 điểm. Điểm có trọng số của tiêu chí này là bao nhiêu?",
-    options: ["0,4", "3,0", "4,3", "1,2"], ans: 3 },
-  { q: "Một chiến dịch tháng chi 12 triệu, mang về 240 đơn, trong đó 60 đơn là khách cũ. CAC tính cho khách mới là bao nhiêu?",
-    options: ["Khoảng 66.700đ", "50.000đ", "Khoảng 40.000đ", "200.000đ"], ans: 0 },
-  { q: "Bộ phận CSKH lưu ảnh CCCD khách để xác minh đơn COD giá trị cao trên Google Drive công khai. Đánh giá đúng?",
-    options: ["Không vi phạm vì khách đã tự nguyện gửi ảnh qua tin nhắn", "Vi phạm quy định bảo vệ dữ liệu cá nhân", "Chỉ cần đổi tên file theo mã đơn là đủ an toàn dữ liệu", "Đúng quy trình chống bom hàng"], ans: 1 },
-  { q: "Khảo sát 500 khách cho thấy 'giao nhanh' được xếp hạng quan trọng số 1, nhưng dữ liệu đơn cho thấy khách vẫn chọn gói ship rẻ chậm. Kết luận đúng?",
-    options: ["Khảo sát chưa chuẩn nên cần bỏ và thay bằng dữ liệu đơn", "Khách nói thật, shop nên chuyển hẳn sang chỉ giao hỏa tốc", "Có độ lệch giữa lời nói và hành vi thực tế", "Dữ liệu đơn hàng không đáng tin"], ans: 2 },
-  // [ĐÃ SỬA] Lỗi chính tả "Hiện phí ship sớm" → "Hiển thị phí ship sớm".
-  { q: "Giả thuyết A/B test nào được viết đúng chuẩn?",
-    options: ["Đổi nhiều thứ cùng lúc xem phiên bản nào hiệu quả hơn", "Website sẽ tốt hơn nếu áp dụng theo xu hướng thiết kế mới", "Hiển thị phí ship sớm sẽ tăng checkout vì bớt bất ngờ", "Làm website đẹp hơn"], ans: 2 },
-
-  // ───────────── CÂU 71 – 72 ─────────────
-  { q: "Để đo chính xác doanh số từ Facebook Ads trên website, cần thiết lập gì?",
-    options: ["Meta Pixel và Conversions API", "Google Search Console cho website", "Chỉ cần đếm lượt thích trang", "Đăng ký mã số thuế cho shop online"], ans: 0 },
-  { q: "Phân tích ROI 3 kịch bản (bi quan – cơ sở – lạc quan) giúp ích gì cho báo cáo?",
-    options: ["Thể hiện độ nhạy của kết quả với giả định", "Giúp chọn kịch bản đẹp nhất để đưa vào báo cáo", "Làm báo cáo dài hơn", "Thay thế cho số liệu thực tế còn thiếu của dự án"], ans: 0 }
+    const QUESTIONS = [
+  {
+    "id": "c1_01",
+    "c": 1,
+    "t": "Khái niệm dự án & Vận hành",
+    "q": "Theo tiêu chuẩn PMI, dự án được định nghĩa là gì?",
+    "opts": [
+      "Một chuỗi các hoạt động lặp đi lặp lại hàng ngày để duy trì doanh thu.",
+      "Một nỗ lực mang tính tạm thời được thực hiện nhằm tạo ra một sản phẩm, dịch vụ hoặc kết quả duy nhất.",
+      "Hoạt động đóng gói và giao hàng hàng ngày cho khách hàng trực tuyến.",
+      "Quy trình kiểm tra tài chính định kỳ của doanh nghiệp."
+    ],
+    "ans": 1,
+    "ex": "Theo PMI, dự án có tính tạm thời (có điểm bắt đầu và kết thúc xác định) và tạo ra sản phẩm, dịch vụ hoặc kết quả duy nhất, khác với hoạt động vận hành lặp lại."
+  },
+  {
+    "id": "c1_02",
+    "c": 1,
+    "t": "Mục tiêu SMART",
+    "q": "Nguyên tắc SMART trong xác định mục tiêu dự án bao gồm các yếu tố nào?",
+    "opts": [
+      "Simple, Measurable, Actionable, Realistic, Timely.",
+      "Specific, Measurable, Achievable, Relevant, Time-bound.",
+      "Strategic, Marketable, Attainable, Resourceful, Technical.",
+      "Systemic, Methodical, Analytical, Reliable, Targeted."
+    ],
+    "ans": 1,
+    "ex": "SMART viết tắt của Specific (Cụ thể), Measurable (Đo lường được), Achievable (Khả thi), Relevant (Phù hợp), Time-bound (Có thời hạn)."
+  },
+  {
+    "id": "c1_03",
+    "c": 1,
+    "t": "Vòng đời dự án TMĐT",
+    "q": "Vòng đời của một dự án Thương mại điện tử bao gồm bao nhiêu giai đoạn chính?",
+    "opts": [
+      "4 giai đoạn",
+      "5 giai đoạn",
+      "6 giai đoạn",
+      "7 giai đoạn"
+    ],
+    "ans": 2,
+    "ex": "Vòng đời dự án TMĐT gồm 6 giai đoạn: Hình thành ý tưởng → Phân tích → Thiết kế → Triển khai → Vận hành & Tiếp thị → Đánh giá & Cải tiến."
+  },
+  {
+    "id": "c1_04",
+    "c": 1,
+    "t": "Khái niệm dự án & Vận hành",
+    "q": "Sự khác biệt cốt lõi giữa Dự án và Hoạt động Vận hành là gì?",
+    "opts": [
+      "Dự án không tốn chi phí, vận hành tốn chi phí.",
+      "Dự án mang tính tạm thời và tạo kết quả duy nhất; Vận hành lặp đi lặp lại liên tục để duy trì kinh doanh.",
+      "Vận hành chỉ diễn ra trong 1 tháng, dự án diễn ra nhiều năm.",
+      "Dự án không có rủi ro, vận hành có rủi ro cao."
+    ],
+    "ans": 1,
+    "ex": "Dự án có tính tạm thời và tạo ra kết quả/đầu ra duy nhất, trong khi vận hành diễn ra thường xuyên, lặp đi lặp lại để duy trì hoạt động kinh doanh."
+  },
+  {
+    "id": "c1_05",
+    "c": 1,
+    "t": "Mục tiêu SMART",
+    "q": "Trong mô hình SMART, chữ \"R\" đại diện cho yêu cầu nào?",
+    "opts": [
+      "Realistic (Thực tế)",
+      "Relevant (Phù hợp với mục tiêu kinh doanh)",
+      "Resourceful (Đủ nguồn lực)",
+      "Rapid (Nhanh chóng)"
+    ],
+    "ans": 1,
+    "ex": "Trong chuẩn SMART mục tiêu dự án, R là Relevant (Phù hợp/liên quan đến mục tiêu chung của tổ chức hoặc dự án)."
+  },
+  {
+    "id": "c1_06",
+    "c": 1,
+    "t": "Đặc thù dự án TMĐT",
+    "q": "Điểm khác biệt cốt lõi giữa dự án Công nghệ thông tin (CNTT) thuần túy và dự án Thương mại điện tử (TMĐT) là gì?",
+    "opts": [
+      "Dự án CNTT tốn ít ngân sách hơn dự án TMĐT.",
+      "Dự án CNTT tập trung vào phát triển phần mềm/kỹ thuật, còn dự án TMĐT kết hợp kỹ thuật với kinh doanh, marketing, logistics và lấy trải nghiệm khách hàng làm trung tâm.",
+      "Dự án TMĐT không cần bộ phận lập trình hay hạ tầng máy chủ.",
+      "Dự án CNTT không có rủi ro về tiến độ và nguồn lực."
+    ],
+    "ans": 1,
+    "ex": "Dự án TMĐT không chỉ là xây dựng hệ thống/phần mềm mà tích hợp nhiều mảng kinh doanh, marketing, vận hành logistics và tối ưu trải nghiệm khách hàng để tạo ra giá trị thương mại."
+  },
+  {
+    "id": "c1_07",
+    "c": 1,
+    "t": "Đặc thù dự án TMĐT",
+    "q": "Tại sao dự án TMĐT cần lấy trải nghiệm khách hàng làm trung tâm hơn dự án CNTT thuần túy?",
+    "opts": [
+      "Dự án CNTT không giao tiếp với người dùng.",
+      "Vì mọi điểm chạm từ giao diện, thanh toán đến giao vận trực tiếp quyết định khả năng chuyển đổi và doanh thu kinh doanh.",
+      "Dự án TMĐT không cần kiểm thử kỹ thuật.",
+      "Vì công nghệ TMĐT không bao giờ xảy ra lỗi."
+    ],
+    "ans": 1,
+    "ex": "Trong TMĐT, trải nghiệm xuyên suốt từ tìm kiếm, xem sản phẩm, thanh toán đến nhận hàng quyết định trực tiếp tỷ lệ chuyển đổi, mức độ hài lòng và doanh thu."
+  },
+  {
+    "id": "c1_08",
+    "c": 1,
+    "t": "Thành công dự án",
+    "q": "Một dự án hoàn thành đúng tiến độ và ngân sách nhưng vẫn thất bại vì nguyên nhân chính nào?",
+    "opts": [
+      "Thiếu tài liệu báo cáo.",
+      "Sản phẩm tạo ra không đáp ứng đúng nhu cầu thực tế của khách hàng thị trường.",
+      "Không sử dụng công cụ AI.",
+      "Chọn sai tên thương hiệu."
+    ],
+    "ans": 1,
+    "ex": "Làm đúng tiến độ và ngân sách (thành công về quản trị thực thi) vẫn thất bại về mặt kinh doanh nếu sản phẩm/giải pháp không giải quyết đúng vấn đề hoặc không có thị trường chấp nhận."
+  },
+  {
+    "id": "c1_09",
+    "c": 1,
+    "t": "Mô hình kinh doanh",
+    "q": "Doanh nghiệp áp dụng mô hình kinh doanh 'Dao cạo và Lưỡi dao' (bán sản phẩm chính giá thấp/hòa vốn và thu lợi nhuận từ vật tư tiêu hao đi kèm). Rủi ro lớn nhất của mô hình này là gì?",
+    "opts": [
+      "Khách hàng không bao giờ có nhu cầu mua lại vật tư tiêu hao",
+      "Khách hàng mua thiết bị chính giá rẻ rồi chuyển sang dùng vật tư thay thế từ bên thứ ba",
+      "Giá bán thiết bị chính quá cao khiến không ai tiếp cận được sản phẩm",
+      "Chi phí vận chuyển thiết bị chính luôn lớn hơn doanh thu cả vòng đời khách hàng"
+    ],
+    "ans": 1,
+    "ex": "Mô hình Razor-and-Blade bù lỗ hoặc lấy lãi thấp ở thiết bị gốc và kỳ vọng lợi nhuận từ vật tư tiêu hao; nếu bên thứ ba cung cấp hàng tương thích rẻ hơn, nguồn thu chính sẽ bị xói mòn."
+  },
+  {
+    "id": "c1_10",
+    "c": 1,
+    "t": "Vòng đời dự án TMĐT",
+    "q": "Giai đoạn nào trong vòng đời dự án TMĐT quyết định việc doanh nghiệp nên mở rộng quy mô hay điều chỉnh lại chiến lược sản phẩm/giá bán?",
+    "opts": [
+      "Giai đoạn Thiết kế",
+      "Giai đoạn Triển khai",
+      "Giai đoạn Đánh giá và Cải tiến (dựa trên phân tích KPI thực tế)",
+      "Giai đoạn Hình thành ý tưởng"
+    ],
+    "ans": 2,
+    "ex": "Giai đoạn Đánh giá và Cải tiến sử dụng số liệu vận hành và KPI thực tế để quyết định mở rộng (scale), tối ưu hoặc điều chỉnh chiến lược sản phẩm/giá bán."
+  },
+  {
+    "id": "c2_01",
+    "c": 2,
+    "t": "Business Model Canvas",
+    "q": "Công cụ Business Model Canvas (BMC) gồm bao nhiêu thành phần kết nối trên một trang duy nhất?",
+    "opts": [
+      "7 thành phần",
+      "8 thành phần",
+      "9 thành phần",
+      "10 thành phần"
+    ],
+    "ans": 2,
+    "ex": "Business Model Canvas chuẩn gồm 9 khối thành phần mô tả cách doanh nghiệp tạo ra, phân phối và nắm bắt giá trị."
+  },
+  {
+    "id": "c2_02",
+    "c": 2,
+    "t": "Business Model Canvas",
+    "q": "Khối nào trong BMC mô tả những tài sản cốt lõi cần thiết để tạo ra và cung cấp giá trị?",
+    "opts": [
+      "Key Activities",
+      "Key Resources (Nguồn lực chính)",
+      "Cost Structure",
+      "Value Proposition"
+    ],
+    "ans": 1,
+    "ex": "Key Resources (Nguồn lực chính) bao gồm tài sản vật lý, tài chính, trí tuệ hoặc nhân sự cốt lõi để vận hành mô hình kinh doanh."
+  },
+  {
+    "id": "c2_03",
+    "c": 2,
+    "t": "Cấu trúc chi phí",
+    "q": "Khoản chi nào sau đây thuộc nhóm Chi phí cố định (Fixed Costs) của doanh nghiệp TMĐT?",
+    "opts": [
+      "Hoa hồng bán hàng trên sàn",
+      "Chi phí bao bì đóng gói",
+      "Chi phí thuê mặt bằng kho bãi và lương nhân viên văn phòng",
+      "Chi phí tem nhãn theo số lượng sản phẩm"
+    ],
+    "ans": 2,
+    "ex": "Thuê kho cố định và lương cố định ít biến động theo số lượng đơn hàng ngắn hạn, khác với hoa hồng sàn, bao bì hay tem nhãn biến đổi theo sản lượng/đơn hàng."
+  },
+  {
+    "id": "c2_04",
+    "c": 2,
+    "t": "Chiến lược kênh",
+    "q": "Điểm khác nhau cốt lõi giữa Multichannel và Omnichannel là gì?",
+    "opts": [
+      "Multichannel có cửa hàng vật lý, Omnichannel thì không.",
+      "Multichannel vận hành các kênh độc lập; Omnichannel tích hợp dữ liệu khách hàng xuyên suốt giữa các kênh.",
+      "Multichannel chi phí rẻ hơn Omnichannel.",
+      "Multichannel chỉ bán qua mạng xã hội."
+    ],
+    "ans": 1,
+    "ex": "Multichannel hiện diện trên nhiều kênh nhưng thường vận hành tách biệt; Omnichannel đồng bộ dữ liệu và trải nghiệm khách hàng liền mạch giữa các kênh."
+  },
+  {
+    "id": "c2_05",
+    "c": 2,
+    "t": "Đề xuất giá trị",
+    "q": "Khi doanh nghiệp theo đuổi chiến lược Khác biệt hóa (Differentiation), khối Đề xuất giá trị nên tập trung vào điều gì?",
+    "opts": [
+      "Giá bán rẻ nhất thị trường.",
+      "Sản phẩm độc quyền, chất lượng vượt trội hoặc trải nghiệm khách hàng đặc sắc.",
+      "Cắt giảm tối đa chi phí bao bì.",
+      "Không cần chạy quảng cáo."
+    ],
+    "ans": 1,
+    "ex": "Chiến lược khác biệt hóa tập trung tạo giá trị riêng biệt về chất lượng, tính năng, thương hiệu hoặc trải nghiệm để khách hàng sẵn sàng lựa chọn thay vì chỉ cạnh tranh giá rẻ."
+  },
+  {
+    "id": "c2_06",
+    "c": 2,
+    "t": "Phân khúc khách hàng",
+    "q": "Sai lầm phổ biến nhất khi doanh nghiệp xác định khối Phân khúc khách hàng trong BMC là gì?",
+    "opts": [
+      "Tập trung vào một nhóm quá hẹp.",
+      "Cố gắng phục vụ tất cả mọi người thay vì tập trung vào phân khúc mục tiêu cụ thể.",
+      "Phân tích chi tiết hành vi mua hàng.",
+      "Xác định rõ thu nhập khách hàng."
+    ],
+    "ans": 1,
+    "ex": "Cố gắng phục vụ 'tất cả mọi người' khiến sản phẩm, thông điệp và phân bổ nguồn lực thiếu trọng tâm, làm giảm hiệu quả chuyển đổi."
+  },
+  {
+    "id": "c2_07",
+    "c": 2,
+    "t": "Rủi ro mô hình kinh doanh",
+    "q": "Một shop phụ thuộc 100% doanh thu vào một kênh duy nhất là TikTok Shop. Khi TikTok thay đổi thuật toán, doanh số shop giảm 80%. Nhược điểm này nằm ở thành phần nào của BMC?",
+    "opts": [
+      "Thiếu đối tác Key Partners",
+      "Rủi ro đơn nhất về Kênh phân phối (Channels) và Nguồn doanh thu (Revenue Streams)",
+      "Giá trị đề xuất không rõ ràng",
+      "Cơ cấu chi phí quá thấp"
+    ],
+    "ans": 1,
+    "ex": "Phụ thuộc hoàn toàn vào một nền tảng duy nhất tạo rủi ro tập trung ở Kênh phân phối (Channels) kéo theo biến động mạnh ở Nguồn doanh thu (Revenue Streams)."
+  },
+  {
+    "id": "c2_08",
+    "c": 2,
+    "t": "Phân tích tồn kho ABC",
+    "q": "Trong quản lý tồn kho theo phương pháp phân tích ABC, nhóm hàng nào cần được kiểm soát chặt chẽ nhất và dự báo nhu cầu chính xác nhất?",
+    "opts": [
+      "Nhóm A (chiếm tỷ trọng giá trị cao nhất nhưng số lượng mã hàng ít)",
+      "Nhóm B (chiếm tỷ trọng giá trị trung bình và số lượng mã trung bình)",
+      "Nhóm C (chiếm số lượng mã hàng nhiều nhất nhưng giá trị thấp)",
+      "Cả ba nhóm A, B, C đều phải kiểm kê thủ công hằng ngày như nhau"
+    ],
+    "ans": 0,
+    "ex": "Nhóm A chiếm tỷ trọng giá trị cao nhất nên cần kiểm soát chặt và dự báo sát nhất để bảo vệ dòng tiền và tránh đứt gãy nguồn hàng chủ lực."
+  },
+  {
+    "id": "c2_09",
+    "c": 2,
+    "t": "Nguyên tắc xuất kho",
+    "q": "Đối với kho hàng kinh doanh mỹ phẩm hoặc thực phẩm đóng gói có hạn sử dụng rõ ràng, nguyên tắc xuất kho nào tối ưu nhất để giảm thiểu hàng cận date/hết hạn?",
+    "opts": [
+      "LIFO (Nhập sau, xuất trước)",
+      "FIFO (Nhập trước, xuất trước)",
+      "FEFO (Hết hạn trước, xuất trước)",
+      "Xuất ngẫu nhiên theo vị trí gần cửa kho nhất"
+    ],
+    "ans": 2,
+    "ex": "FEFO (First Expired, First Out) ưu tiên xuất các lô có hạn sử dụng gần nhất trước, giúp giảm thiểu rủi ro hết hạn tồn kho."
+  },
+  {
+    "id": "c2_10",
+    "c": 2,
+    "t": "Vận hành cao điểm Mega Sale",
+    "q": "Trong các ngày Mega Sale (9.9, 11.11, 12.12), lượng đơn tăng đột biến khiến khâu đóng gói bị ùn ứ và giao trễ hạn sàn. Giải pháp vận hành hiệu quả nhất là gì?",
+    "opts": [
+      "Tạm khóa toàn bộ gian hàng trên sàn để đóng gói xong rồi mở lại",
+      "Đóng gói sẵn (pre-pack) các SKU/combo bán chạy trước giờ G và bố trí lại luồng lấy hàng",
+      "Yêu cầu khách hàng tự liên hệ đơn vị vận chuyển đến kho lấy hàng",
+      "Hủy bớt 50% đơn hàng phát sinh trong khung giờ cao điểm"
+    ],
+    "ans": 1,
+    "ex": "Pre-pack các SKU/combo bán chạy trước giờ cao điểm và tối ưu luồng lấy hàng giúp rút ngắn thời gian xử lý đơn khi lưu lượng tăng vọt."
+  },
+  {
+    "id": "c3_01",
+    "c": 3,
+    "t": "Sản phẩm số",
+    "q": "Đặc điểm nổi bật nhất của sản phẩm số (Digital Product) trong thương mại điện tử là gì?",
+    "opts": [
+      "Chi phí vận chuyển và lưu kho vật lý rất cao.",
+      "Phân phối hoàn toàn qua Internet với chi phí sao chép gần bằng không và không cần kho vật lý.",
+      "Khách hàng có thể trực tiếp cầm nắm và dùng thử trước khi mua.",
+      "Phụ thuộc hoàn toàn vào dịch vụ giao hàng chặng cuối (Last-mile delivery)."
+    ],
+    "ans": 1,
+    "ex": "Sản phẩm số được phân phối trực tuyến, không cần kho bãi vật lý và chi phí sao chép/phân phối thêm mỗi đơn vị rất thấp."
+  },
+  {
+    "id": "c3_02",
+    "c": 3,
+    "t": "Sản phẩm số",
+    "q": "Khóa học trực tuyến, Ebook hay Phần mềm thuộc loại sản phẩm nào trong TMĐT?",
+    "opts": [
+      "Sản phẩm hữu hình",
+      "Sản phẩm số (Digital Product)",
+      "Dịch vụ truyền thống",
+      "Hàng hóa tiêu dùng nhanh"
+    ],
+    "ans": 1,
+    "ex": "Khóa học trực tuyến, ebook và phần mềm là các dạng sản phẩm số điển hình."
+  },
+  {
+    "id": "c3_03",
+    "c": 3,
+    "t": "Phân tích khách hàng",
+    "q": "Tiêu chí nào KHÔNG thuộc nhóm tiêu chí Nhân khẩu học khi phân tích khách hàng?",
+    "opts": [
+      "Tuổi và Giới tính",
+      "Thu nhập và Nghề nghiệp",
+      "Sở thích cá nhân và Phong cách sống",
+      "Trình độ học vấn"
+    ],
+    "ans": 2,
+    "ex": "Sở thích và phong cách sống thuộc nhóm tâm lý học/lối sống (Psychographics), không phải nhân khẩu học (Demographics)."
+  },
+  {
+    "id": "c3_04",
+    "c": 3,
+    "t": "Customer Insight",
+    "q": "Tầng hiểu biết sâu sắc nhất giải thích lý do phía sau hành vi mua hàng được gọi là gì?",
+    "opts": [
+      "Customer Need",
+      "Customer Want",
+      "Customer Insight",
+      "Customer Profile"
+    ],
+    "ans": 2,
+    "ex": "Customer Insight là sự thấu hiểu sâu sắc về động cơ, niềm tin hoặc nỗi đau ẩn sau hành vi của khách hàng."
+  },
+  {
+    "id": "c3_05",
+    "c": 3,
+    "t": "Customer Insight",
+    "q": "Khái niệm Customer Insight (Insight khách hàng) khác với Nhu cầu (Need) và Mong muốn (Want) ở điểm nào?",
+    "opts": [
+      "Insight là rào cản tài chính khiến khách hàng không thể mua hàng.",
+      "Insight giải thích lý do sâu xa phía sau vì sao khách hàng lại thực hiện một hành động mua hàng cụ thể.",
+      "Insight chỉ chứa thông tin về độ tuổi và giới tính của khách hàng.",
+      "Insight là tổng các mặt hàng có trong giỏ hàng trực tuyến."
+    ],
+    "ans": 1,
+    "ex": "Insight làm rõ lý do sâu xa và động cơ tâm lý thúc đẩy hành vi mua hàng, sâu hơn việc chỉ liệt kê nhu cầu hay sản phẩm mong muốn."
+  },
+  {
+    "id": "c3_06",
+    "c": 3,
+    "t": "Customer Insight",
+    "q": "Sự khác biệt giữa Nhu cầu (Need) và Insight là gì?",
+    "opts": [
+      "Nhu cầu trả lời VÌ SAO; Insight trả lời CÁI GÌ.",
+      "Nhu cầu trả lời khách hàng cần gì; Insight trả lời VÌ SAO khách hàng lại có nhu cầu và hành động đó.",
+      "Nhu cầu là hành vi bề mặt; Insight là giá trị hóa đơn.",
+      "Nhu cầu thay đổi hàng ngày; Insight cố định vĩnh viễn."
+    ],
+    "ans": 1,
+    "ex": "Need cho biết khách hàng cần gì, còn Insight lý giải vì sao khách hàng hình thành nhu cầu và hành vi đó."
+  },
+  {
+    "id": "c3_07",
+    "c": 3,
+    "t": "Định giá & Giá trị cảm nhận",
+    "q": "Khi định giá sản phẩm TMĐT, việc chỉ dựa vào chi phí sản xuất mà bỏ qua Giá trị cảm nhận (Perceived Value) sẽ dẫn đến hậu quả gì?",
+    "opts": [
+      "Doanh nghiệp luôn đạt lợi nhuận tối đa.",
+      "Bỏ lỡ cơ hội định giá cao cho các sản phẩm độc đáo hoặc bán dưới giá trị khách hàng sẵn sàng chi trả.",
+      "Khách hàng sẽ mua nhiều hơn.",
+      "Đảm bảo đánh bại mọi đối thủ."
+    ],
+    "ans": 1,
+    "ex": "Định giá thuần túy theo chi phí dễ khiến doanh nghiệp bỏ lỡ phần giá trị cảm nhận mà khách hàng sẵn sàng trả cho sản phẩm có lợi thế riêng."
+  },
+  {
+    "id": "c3_08",
+    "c": 3,
+    "t": "Kiểm chứng nhu cầu thị trường",
+    "q": "Trước khi bỏ vốn lớn sản xuất hàng loạt một dòng sản phẩm mới, nhóm dự án nên làm gì để kiểm chứng nhu cầu thực tế của thị trường?",
+    "opts": [
+      "Hỏi ý kiến bạn bè và người thân trong nhóm xem sản phẩm có đẹp không",
+      "Triển khai sản phẩm khả dụng tối thiểu (MVP) hoặc mở đặt trước quy mô nhỏ để đo hành vi mua thật",
+      "Sản xuất ngay 10.000 sản phẩm để giảm giá vốn trên từng đơn vị",
+      "Chờ đối thủ ra mắt trước 2 năm rồi mới bắt đầu nghiên cứu"
+    ],
+    "ans": 1,
+    "ex": "Dùng MVP hoặc đặt trước quy mô nhỏ giúp đo hành vi mua/sẵn sàng chi trả thực tế với chi phí và rủi ro tồn kho thấp."
+  },
+  {
+    "id": "c3_09",
+    "c": 3,
+    "t": "Nghiên cứu định tính",
+    "q": "Muốn hiểu sâu VÌ SAO khách bỏ thương hiệu cũ để chuyển sang đối thủ, phương pháp nào phù hợp nhất?",
+    "opts": [
+      "Behavioral analytics trên GA4",
+      "Phỏng vấn sâu (IDI)",
+      "Khảo sát trắc nghiệm 1.000 người",
+      "Đếm số lượt nhắc tên thương hiệu"
+    ],
+    "ans": 1,
+    "ex": "Phỏng vấn sâu (IDI) giúp khám phá động cơ, trải nghiệm và lý do sâu xa đằng sau hành vi chuyển đổi thương hiệu của khách hàng."
+  },
+  {
+    "id": "c3_10",
+    "c": 3,
+    "t": "Định vị thị trường",
+    "q": "Một dự án định bán 'mọi thứ cho mọi người' để tối đa thị trường. Lập luận phản biện xác đáng nhất?",
+    "opts": [
+      "Thị trường Việt Nam quá nhỏ để bán nhiều ngành",
+      "Không có định vị rõ → không nổi bật và CAC cao",
+      "Sàn TMĐT cấm một shop bán nhiều ngành hàng",
+      "Pháp luật không cho đăng ký nhiều ngành hàng"
+    ],
+    "ans": 1,
+    "ex": "Bán dàn trải thiếu định vị rõ ràng khiến thông điệp kém sắc nét, khó tạo khác biệt và làm tăng chi phí thu hút khách hàng (CAC)."
+  },
+  {
+    "id": "c3_11",
+    "c": 3,
+    "t": "Hành trình khách hàng",
+    "q": "Bạn có dữ liệu: khách mua lần đầu ở Shopee, đọc review ở TikTok, hỏi size qua Zalo. Công cụ nào trực quan hóa tốt nhất các điểm chạm này?",
+    "opts": [
+      "Ma trận BCG danh mục",
+      "Bảng phân khúc RFM",
+      "Bảng định giá Cost-Plus",
+      "Customer Journey Map"
+    ],
+    "ans": 3,
+    "ex": "Customer Journey Map thể hiện trực quan các điểm chạm và hành động của khách hàng qua từng giai đoạn và kênh tương tác."
+  },
+  {
+    "id": "c3_12",
+    "c": 3,
+    "t": "Tối ưu chuyển đổi theo ngành hàng",
+    "q": "Shop nội thất (hàng lâu bền, giá trị cao) tỷ lệ chuyển đổi online thấp. Giải pháp phù hợp với đặc tính sản phẩm nhất?",
+    "opts": [
+      "Rút ngắn mô tả để khách quyết định nhanh hơn",
+      "Ảnh 360°/AR và tư vấn qua video",
+      "Bán combo mua 3 tặng 1 cho mọi mẫu sản phẩm",
+      "Flash sale mỗi giờ"
+    ],
+    "ans": 1,
+    "ex": "Nội thất cần độ tin cậy và trực quan cao; ảnh 360°/AR cùng tư vấn video giúp khách đánh giá kích thước, không gian và chất lượng rõ hơn."
+  },
+  {
+    "id": "c3_13",
+    "c": 3,
+    "t": "Buyer Persona",
+    "q": "Nhóm sinh viên xây persona: 'Nữ 18–35 tuổi, thích mua sắm, dùng mạng xã hội'. Nhận định đúng nhất về persona này là gì?",
+    "opts": [
+      "Tốt vì bao phủ được nhiều khách hàng tiềm năng nhất",
+      "Chỉ cần bổ sung tên, ảnh đại diện là hoàn chỉnh",
+      "Quá rộng, không giúp ra quyết định nội dung hay kênh",
+      "Đủ dùng vì đã xác định rõ giới tính, độ tuổi, sở thích"
+    ],
+    "ans": 2,
+    "ex": "Khoảng tuổi 18–35 và sở thích chung chung quá rộng, không làm rõ nhu cầu, rào cản hay thói quen kênh để định hướng nội dung và phân phối."
+  },
+  {
+    "id": "c3_14",
+    "c": 3,
+    "t": "Tâm lý định giá",
+    "q": "Gạch giá 590k → 390k bên cạnh giá bán chủ yếu tận dụng kỹ thuật nào? (Lưu ý pháp lý cần tuân thủ)",
+    "opts": [
+      "Dynamic — đổi giá linh hoạt theo giờ",
+      "Freemium — miễn phí phần cơ bản",
+      "Anchoring — giá gốc phải có thật",
+      "Bundle — gộp nhiều sản phẩm một giá"
+    ],
+    "ans": 2,
+    "ex": "Đây là hiệu ứng neo giá (Price Anchoring), đồng thời giá gốc/giá niêm yết so sánh phải trung thực và tuân thủ quy định khuyến mại."
+  },
+  {
+    "id": "c3_15",
+    "c": 3,
+    "t": "Ma trận cạnh tranh",
+    "q": "Nhóm xây ma trận cạnh tranh, tự cho trọng số 'Thiết kế' 0,5 vì đó là điểm mạnh của nhóm. Sai lầm ở đây là gì?",
+    "opts": [
+      "Trọng số phải theo góc nhìn khách hàng",
+      "Tổng trọng số các tiêu chí phải lớn hơn 1",
+      "Thang điểm nên đổi sang 1–10 để chi tiết hơn",
+      "Thiếu cột ghi tên và thị phần của đối thủ"
+    ],
+    "ans": 0,
+    "ex": "Trọng số tiêu chí cần phản ánh mức độ quan trọng đối với khách hàng mục tiêu, không gán cảm tính theo thế mạnh của nhóm."
+  },
+  {
+    "id": "c3_16",
+    "c": 3,
+    "t": "Positioning Map",
+    "q": "Khi đặt đối thủ lên Positioning Map, căn cứ đúng là gì?",
+    "opts": [
+      "Số năm hoạt động và quy mô của đối thủ",
+      "Đánh giá chủ quan của nhóm dự án",
+      "Nhận thức của khách hàng mục tiêu",
+      "Ngân sách marketing hằng năm của đối thủ"
+    ],
+    "ans": 2,
+    "ex": "Positioning Map phản ánh vị trí thương hiệu và đối thủ trong nhận thức của khách hàng mục tiêu theo các tiêu chí định vị."
+  },
+  {
+    "id": "c3_17",
+    "c": 3,
+    "t": "Unique Value Proposition",
+    "q": "Khi xây dựng giá trị đề xuất độc đáo (UVP — Unique Value Proposition), điểm nào giúp UVP thuyết phục khách hàng nhất?",
+    "opts": [
+      "Liệt kê càng nhiều tính năng kỹ thuật càng tốt",
+      "Sử dụng khẩu hiệu hoa mỹ nhưng mơ hồ về lợi ích",
+      "Nêu rõ lợi ích khác biệt giải quyết đúng vấn đề trọng tâm của khách hàng",
+      "Sao chép thông điệp của thương hiệu dẫn đầu ngành"
+    ],
+    "ans": 2,
+    "ex": "UVP thuyết phục khi nêu rõ lợi ích khác biệt và lý do lựa chọn giải quyết trực tiếp vấn đề quan trọng nhất của khách hàng."
+  },
+  {
+    "id": "c3_18",
+    "c": 3,
+    "t": "Khác biệt hóa cạnh tranh",
+    "q": "Hướng khác biệt hóa nào khó bị đối thủ sao chép nhất đối với một startup thời trang?",
+    "opts": [
+      "Giảm giá 20% vào mỗi cuối tuần cho khách mới",
+      "Miễn phí vận chuyển toàn quốc cho mọi đơn hàng",
+      "Cộng đồng khách hàng có chung giá trị",
+      "Cam kết giao hàng trong 24 giờ tại nội thành"
+    ],
+    "ans": 2,
+    "ex": "Cộng đồng gắn kết quanh giá trị và bản sắc chung được xây dựng theo thời gian nên khó sao chép hơn các ưu đãi giá hay vận chuyển."
+  },
+  {
+    "id": "c3_19",
+    "c": 3,
+    "t": "Theo dõi phản hồi thị trường",
+    "q": "Một thương hiệu muốn phát hiện sớm làn sóng phàn nàn về chất lượng sau khi đổi nhà cung cấp. Phương pháp thu thập nào phù hợp?",
+    "opts": [
+      "Social listening",
+      "Phỏng vấn sâu 5 khách hàng/quý",
+      "Khảo sát định kỳ cuối năm",
+      "A/B test giá bán"
+    ],
+    "ans": 0,
+    "ex": "Social listening theo dõi thảo luận và đánh giá trên mạng xã hội/nền tảng trực tuyến giúp phát hiện sớm phản hồi tiêu cực mới phát sinh."
+  },
+  {
+    "id": "c3_20",
+    "c": 3,
+    "t": "Phân khúc khách hàng & CRM",
+    "q": "Shop có 2.000 khách; 15% nhóm 'Champions' tạo 55% doanh thu. Với ngân sách CRM có hạn, ưu tiên nào hợp lý nhất?",
+    "opts": [
+      "Giảm giá sâu cho tất cả khách để tăng số lượng đơn",
+      "Dồn ngân sách kích hoạt nhóm khách chỉ mua một lần",
+      "Chia đều ngân sách cho toàn bộ 2.000 khách hàng",
+      "Giữ chân và kích hoạt giới thiệu từ Champions"
+    ],
+    "ans": 3,
+    "ex": "Nhóm Champions đóng góp tỷ trọng doanh thu rất lớn nên ưu tiên giữ chân và khuyến khích giới thiệu (referral) mang lại hiệu quả cao với ngân sách hạn chế."
+  },
+  {
+    "id": "c3_21",
+    "c": 3,
+    "t": "Mô hình kinh doanh",
+    "q": "Một shop bán máy pha cà phê gần giá vốn và kiếm lời từ viên nén chỉ tương thích với máy. Rủi ro lớn nhất của mô hình này là gì?",
+    "opts": [
+      "Viên nén tương thích giá rẻ của bên thứ ba xuất hiện",
+      "Khách mua máy quá nhiều khiến kho không đáp ứng kịp",
+      "Chi phí vận chuyển viên nén thấp làm giảm biên lợi nhuận",
+      "Khách không cần hướng dẫn nên ít tương tác với thương hiệu"
+    ],
+    "ans": 0,
+    "ex": "Nếu bên thứ ba làm viên nén tương thích giá rẻ hơn, doanh nghiệp mất nguồn lợi nhuận bù đắp từ vật tư tiêu hao."
+  },
+  {
+    "id": "c3_22",
+    "c": 3,
+    "t": "Ma trận cạnh tranh",
+    "q": "Trong ma trận so sánh cạnh tranh có trọng số, tiêu chí 'Giá' có trọng số 0,3, shop A được 4 điểm. Điểm có trọng số của tiêu chí này là bao nhiêu?",
+    "opts": [
+      "4,3",
+      "1,2",
+      "0,4",
+      "3,0"
+    ],
+    "ans": 1,
+    "ex": "Điểm có trọng số = Trọng số × Điểm = 0,3 × 4 = 1,2."
+  },
+  {
+    "id": "c3_23",
+    "c": 3,
+    "t": "Kiểm chứng mức sẵn sàng chi trả",
+    "q": "Để kiểm chứng giả thuyết 'khách sẵn sàng trả 350k cho áo có chất liệu tái chế', cách làm thực tế nhanh và đáng tin nhất?",
+    "opts": [
+      "Tính giá vốn sản phẩm rồi cộng thêm 50% lợi nhuận",
+      "Tra cứu giá trung bình các sản phẩm tương tự trên Google",
+      "Hỏi ý kiến bạn bè trong nhóm xem họ có thích không",
+      "Mở đặt trước ở giá 350k và đo tỷ lệ đặt"
+    ],
+    "ans": 3,
+    "ex": "Mở đặt trước ở mức giá 350k và đo tỷ lệ đặt thực tế phản ánh hành vi mua sát với thực tế hơn là khảo sát ý kiến hoặc tính giá theo chi phí."
+  },
+  {
+    "id": "c3_24",
+    "c": 3,
+    "t": "Định giá & Giá trị cảm nhận",
+    "q": "Một thương hiệu mỹ phẩm thủ công tốn 80.000 VNĐ chi phí sản xuất nhưng định giá bán 350.000 VNĐ/hộp. Khách hàng vẫn sẵn lòng mua vì có sự tư vấn cá nhân hóa và bao bì bảo vệ môi trường. Mức chênh lệch 270.000 VNĐ thể hiện điều gì?",
+    "opts": [
+      "Chi phí gian lận thương mại",
+      "Thặng dư từ Giá trị cảm nhận (Perceived Value) vượt trội mà khách hàng công nhận",
+      "Sai lầm trong tính toán chi phí",
+      "Chi phí logistics ngược"
+    ],
+    "ans": 1,
+    "ex": "Mức chênh lệch phản ánh giá trị cảm nhận cao hơn chi phí sản xuất nhờ tư vấn cá nhân hóa và yếu tố bền vững mà khách hàng chấp nhận trả tiền."
+  },
+  {
+    "id": "c3_25",
+    "c": 3,
+    "t": "Hiệu ứng Decoy",
+    "q": "Shop bán 2 gói: Nhỏ 150k, Lớn 300k; đa số chọn gói Nhỏ. Muốn đẩy khách sang gói Lớn bằng hiệu ứng Decoy, nên thêm gói nào?",
+    "opts": [
+      "Gói Vừa 270k, lượng ít hơn hẳn",
+      "Gói Siêu lớn 900k cho khách sỉ",
+      "Gói Mini 80k cho khách dùng thử",
+      "Giảm gói Lớn xuống còn 200k"
+    ],
+    "ans": 0,
+    "ex": "Gói mồi nhử (Decoy) đặt mức giá gần gói mục tiêu (300k) nhưng ít giá trị/lượng hơn hẳn giúp làm nổi bật lợi ích của gói Lớn."
+  },
+  {
+    "id": "c3_26",
+    "c": 3,
+    "t": "Điểm hòa vốn & Định giá",
+    "q": "Với ví dụ BEP 300 sp/tháng, nếu giảm giá 10% (còn 225k) để kích cầu, sản lượng hòa vốn mới là bao nhiêu và hàm ý gì?",
+    "opts": [
+      "400 sp — áp lực sản lượng tăng 1/3",
+      "270 sp — dễ hòa vốn hơn",
+      "330 sp — tăng không đáng kể so với trước",
+      "300 sp — giá đổi nhưng định phí giữ nguyên"
+    ],
+    "ans": 0,
+    "ex": "Khi giá giảm mà định phí và biến phí giữ nguyên, biên đóng góp trên mỗi sản phẩm giảm nên sản lượng hòa vốn tăng lên 400 sp (tăng 100 sp, tức 1/3 so với 300 sp)."
+  },
+  {
+    "id": "c3_27",
+    "c": 3,
+    "t": "Positioning Map",
+    "q": "Positioning Map cho thấy một 'khoảng trắng': giá thấp – chất lượng rất cao. Bước tiếp theo đúng là gì?",
+    "opts": [
+      "Kiểm chứng nhu cầu thật và năng lực của dự án",
+      "Lập tức chiếm vị trí đó vì chưa có đối thủ nào hiện diện",
+      "Chọn vị trí trùng đối thủ mạnh nhất để cạnh tranh trực diện",
+      "Bỏ qua vì khoảng trắng là bẫy"
+    ],
+    "ans": 0,
+    "ex": "Khoảng trống trên bản đồ định vị cần được kiểm chứng xem có nhu cầu thực sự và liệu dự án có đủ năng lực chi phí/chất lượng để đáp ứng hay không."
+  },
+  {
+    "id": "c3_28",
+    "c": 3,
+    "t": "Hero–Hub–Help",
+    "q": "Một shop cà phê đặc sản áp dụng Hero–Hub–Help. Nội dung nào phù hợp với vai trò 'Help'?",
+    "opts": [
+      "Phim ngắn hành trình hạt cà phê từ Cầu Đất",
+      "Series livestream thú vị mỗi tối thứ Sáu",
+      "Video 'Pha phin đúng tỷ lệ cho người mới'",
+      "Chiến dịch ra mắt dòng Geisha giới hạn"
+    ],
+    "ans": 2,
+    "ex": "Nội dung Help giải đáp câu hỏi và hướng dẫn thao tác thực tế mà người dùng chủ động tìm kiếm (như cách pha phin chuẩn tỷ lệ)."
+  },
+  {
+    "id": "c3_29",
+    "c": 3,
+    "t": "Khuyến mãi & Định vị giá",
+    "q": "Shop chạy giảm giá 50% liên tục; doanh số tăng nhưng khách chỉ mua khi có sale. Vấn đề chiến lược là gì?",
+    "opts": [
+      "Sản phẩm thiếu mẫu mã nên khách chỉ mua khi rẻ",
+      "Shop thiếu kênh bán hàng mới để mở rộng tệp khách",
+      "Mức giảm giá chưa đủ sâu để khách mua ở giá gốc",
+      "Khách bị tập thói quen chỉ mua khi có sale"
+    ],
+    "ans": 3,
+    "ex": "Giảm giá sâu liên tục khiến khách neo giá khuyến mãi, trì hoãn mua ở giá thường và làm suy giảm biên lợi nhuận lẫn định vị thương hiệu."
+  },
+  {
+    "id": "c3_30",
+    "c": 3,
+    "t": "Định giá theo giá trị",
+    "q": "Áo khoác chống UV có giá vốn 120.000đ; khách mục tiêu sẵn sàng trả 450.000đ vì cảm nhận độ bền, thiết kế. Phương pháp định giá nên dùng?",
+    "opts": [
+      "Định giá theo đối thủ rẻ nhất",
+      "Value-Based Pricing",
+      "Cost-Plus với markup 30%",
+      "Loss Leader"
+    ],
+    "ans": 1,
+    "ex": "Value-Based Pricing định giá dựa trên giá trị cảm nhận và mức sẵn sàng chi trả (450.000đ) của khách hàng thay vì chỉ cộng biên lợi nhuận trên chi phí."
+  },
+  {
+    "id": "c4_01",
+    "c": 4,
+    "t": "Logistics ngược",
+    "q": "Quy trình xử lý hàng hóa trả lại từ người tiêu dùng về người bán trong TMĐT được gọi là gì?",
+    "opts": [
+      "Inbound Logistics.",
+      "Outbound Logistics.",
+      "Reverse Logistics (Logistics ngược).",
+      "Cross-docking Logistics."
+    ],
+    "ans": 2,
+    "ex": "Reverse Logistics là luồng vận chuyển, kiểm tra, tái xử lý hoặc thu hồi hàng hóa từ khách hàng quay ngược về người bán/kho."
+  },
+  {
+    "id": "c4_02",
+    "c": 4,
+    "t": "Phân tích PESTEL",
+    "q": "Mô hình PESTEL được sử dụng để phân tích nhóm yếu tố nào?",
+    "opts": [
+      "Môi trường nội bộ doanh nghiệp",
+      "Môi trường vĩ mô bên ngoài",
+      "Áp lực cạnh tranh vi mô trong ngành",
+      "Chuỗi cung ứng logistics"
+    ],
+    "ans": 1,
+    "ex": "PESTEL phân tích các yếu tố vĩ mô bên ngoài: Chính trị, Kinh tế, Xã hội, Công nghệ, Môi trường và Pháp lý."
+  },
+  {
+    "id": "c4_03",
+    "c": 4,
+    "t": "Porter's Five Forces",
+    "q": "Mô hình Porter's Five Forces dùng để đo lường yếu tố nào trong TMĐT?",
+    "opts": [
+      "Sức mạnh tài chính của doanh nghiệp",
+      "Mức độ cạnh tranh và khả năng sinh lời của ngành",
+      "Hành vi mua sắm của thế hệ Gen Z",
+      "Tiến độ triển khai phần mềm"
+    ],
+    "ans": 1,
+    "ex": "Porter's Five Forces đánh giá cường độ cạnh tranh, cấu trúc áp lực và mức độ hấp dẫn/khả năng sinh lời của ngành."
+  },
+  {
+    "id": "c4_04",
+    "c": 4,
+    "t": "Logistics xuôi",
+    "q": "Quy trình đưa sản phẩm từ nguồn hàng, lưu kho, đóng gói đến giao tận tay khách hàng gọi là gì?",
+    "opts": [
+      "Logistics xuôi (Forward Logistics)",
+      "Logistics ngược (Reverse Logistics)",
+      "Inbound Procurement",
+      "Cross-docking"
+    ],
+    "ans": 0,
+    "ex": "Forward Logistics là chuỗi hoạt động đưa hàng từ nguồn cung/nhà sản xuất qua lưu kho, xử lý đơn đến khách hàng cuối."
+  },
+  {
+    "id": "c4_05",
+    "c": 4,
+    "t": "PESTEL & Porter's Five Forces",
+    "q": "Công cụ nào được dùng để phân tích môi trường vĩ mô và công cụ nào dùng để đo lường áp lực cạnh tranh vi mô trong ngành TMĐT?",
+    "opts": [
+      "PESTEL dùng cho vĩ mô, Porter's Five Forces dùng cho vi mô ngành.",
+      "Business Model Canvas dùng cho vĩ mô, WBS dùng cho vi mô.",
+      "SMART dùng cho vĩ mô, PESTEL dùng cho vi mô.",
+      "Porter's Five Forces dùng cho vĩ mô, PESTEL dùng cho vi mô."
+    ],
+    "ans": 0,
+    "ex": "PESTEL phân tích môi trường vĩ mô rộng lớn; Porter's Five Forces phân tích 5 lực lượng cạnh tranh trong ngành."
+  },
+  {
+    "id": "c4_06",
+    "c": 4,
+    "t": "Porter's Five Forces",
+    "q": "Trong TMĐT, việc rào cản gia nhập thị trường thấp dẫn đến áp lực cạnh tranh nào tăng cao?",
+    "opts": [
+      "Quyền lực nhà cung cấp giảm.",
+      "Nguy cơ đối thủ mới gia nhập rất cao, khiến cạnh tranh ngành gay gắt.",
+      "Khách hàng không thể đổi người bán.",
+      "Sản phẩm thay thế biến mất."
+    ],
+    "ans": 1,
+    "ex": "Rào cản gia nhập thấp giúp người bán mới dễ tham gia thị trường, làm tăng số lượng đối thủ và áp lực cạnh tranh."
+  },
+  {
+    "id": "c4_07",
+    "c": 4,
+    "t": "Porter's Five Forces",
+    "q": "Yếu tố nào làm tăng Quyền lực thương lượng của khách hàng (Buyer Power) trong kinh doanh trực tuyến?",
+    "opts": [
+      "Sản phẩm hoàn toàn độc quyền.",
+      "Thông tin minh bạch, dễ so sánh giá và chi phí chuyển đổi sang shop khác gần bằng không.",
+      "Ít người bán trên sàn.",
+      "Thời gian giao hàng kéo dài."
+    ],
+    "ans": 1,
+    "ex": "Khi người mua dễ so sánh giá/review và chuyển sang nhà bán khác gần như không tốn chi phí chuyển đổi, quyền lực thương lượng của khách tăng cao."
+  },
+  {
+    "id": "c4_08",
+    "c": 4,
+    "t": "Logistics ngược",
+    "q": "Lập kế hoạch Logistics ngược (Reverse Logistics) tốt giúp doanh nghiệp giải quyết vấn đề gì?",
+    "opts": [
+      "Tăng tốc độ giao đơn hàng mới.",
+      "Giảm thiểu tổn thất tài chính và bảo vệ uy tín thương hiệu khi phát sinh hàng đổi trả.",
+      "Tăng lượng người truy cập website.",
+      "Giảm thuế GTGT."
+    ],
+    "ans": 1,
+    "ex": "Quy trình đổi trả rõ ràng giúp kiểm soát chi phí hoàn hàng, thu hồi giá trị tồn kho và giữ niềm tin khách hàng."
+  },
+  {
+    "id": "c4_09",
+    "c": 4,
+    "t": "Quản trị rủi ro",
+    "q": "Bước đầu tiên trong quy trình quản trị rủi ro dự án TMĐT là gì?",
+    "opts": [
+      "Đánh giá mức ảnh hưởng",
+      "Nhận diện các nguy cơ tiềm ẩn",
+      "Lập ngân sách đền bù",
+      "Xử lý sự cố lỗi hệ thống"
+    ],
+    "ans": 1,
+    "ex": "Quản trị rủi ro bắt đầu bằng việc nhận diện các rủi ro tiềm ẩn trước khi phân tích, đánh giá và lập kế hoạch ứng phó."
+  },
+  {
+    "id": "c4_10",
+    "c": 4,
+    "t": "Quản trị rủi ro",
+    "q": "Một dự án có xác suất 60% đạt lợi ích 500 triệu đồng và xác suất 40% đạt lợi ích 100 triệu đồng. Giá trị lợi ích kỳ vọng (EMV) là bao nhiêu?",
+    "opts": [
+      "240 triệu đồng",
+      "300 triệu đồng",
+      "340 triệu đồng",
+      "400 triệu đồng"
+    ],
+    "ans": 2,
+    "ex": "EMV = (60% × 500 triệu) + (40% × 100 triệu) = 300 + 40 = 340 triệu đồng."
+  },
+  {
+    "id": "c4_11",
+    "c": 4,
+    "t": "Risk Register",
+    "q": "Sổ đăng ký rủi ro (Risk Register) nên được lập và sử dụng như thế nào trong suốt vòng đời dự án?",
+    "opts": [
+      "Chỉ lập một lần lúc khởi động dự án rồi lưu trữ làm hồ sơ nghiệm thu",
+      "Chỉ lập sau khi dự án đã gặp sự cố nghiêm trọng để báo cáo giải trình",
+      "Lập từ giai đoạn lập kế hoạch và rà soát, cập nhật liên tục trong suốt quá trình triển khai",
+      "Giao hoàn toàn cho bộ phận kế toán tự theo dõi vào cuối năm tài chính"
+    ],
+    "ans": 2,
+    "ex": "Risk Register cần được lập sớm và cập nhật thường xuyên theo tiến độ dự án vì rủi ro luôn thay đổi và phát sinh mới."
+  },
+  {
+    "id": "c4_12",
+    "c": 4,
+    "t": "Ma trận Xác suất–Tác động",
+    "q": "Trong ma trận Xác suất–Tác động, yếu tố 'Temu/Shein gia nhập thị trường VN' (xác suất cao, tác động cao) nên được xử lý thế nào?",
+    "opts": [
+      "Theo dõi định kỳ mỗi năm một lần rồi mới quyết định",
+      "Ưu tiên ngay: khác biệt hóa, tránh cuộc chiến giá",
+      "Bỏ qua vì là yếu tố bên ngoài không kiểm soát được",
+      "Ghi nhận trong phụ lục để tham khảo khi cần thiết"
+    ],
+    "ans": 1,
+    "ex": "Nhóm yếu tố xác suất cao – tác động cao cần ưu tiên sớm bằng cách tạo khác biệt về sản phẩm/dịch vụ thay vì sa đà giảm giá."
+  },
+  {
+    "id": "c4_13",
+    "c": 4,
+    "t": "Lựa chọn nền tảng TMĐT",
+    "q": "Khi nào WooCommerce là lựa chọn tốt hơn Shopify/Haravan?",
+    "opts": [
+      "Khi muốn không phải lo về vấn đề bảo mật",
+      "Khi cần ra mắt cửa hàng trong vòng 1 ngày",
+      "Khi nhóm không có ai biết về kỹ thuật web",
+      "Khi cần tùy biến sâu và có đội kỹ thuật"
+    ],
+    "ans": 3,
+    "ex": "WooCommerce phù hợp khi cần tùy biến sâu hệ thống/mã nguồn và có nhân sự kỹ thuật quản trị vận hành, hosting và bảo mật."
+  },
+  {
+    "id": "c4_14",
+    "c": 4,
+    "t": "Porter's Five Forces",
+    "q": "Ngành có rào cản gia nhập thấp, người mua quyền lực cao, nhiều sản phẩm thay thế. Kết luận chiến lược hợp lý nhất?",
+    "opts": [
+      "Không cần phân tích thêm, có thể triển khai ngay",
+      "Ngành kém hấp dẫn; cần ngách hoặc khác biệt",
+      "Ngành rất hấp dẫn, nên mở rộng quy mô thật nhanh",
+      "Nên cạnh tranh bằng mức giá thấp nhất trong ngành"
+    ],
+    "ans": 1,
+    "ex": "Áp lực cạnh tranh cao và biên lợi nhuận dễ bị ép khiến ngành kém hấp dẫn nếu bán đại trà; nên chọn ngách hoặc tạo khác biệt hóa rõ rệt."
+  },
+  {
+    "id": "c4_15",
+    "c": 4,
+    "t": "Ma trận Xác suất–Tác động",
+    "q": "Rủi ro A: xác suất 4, tác động 2. Rủi ro B: xác suất 2, tác động 5 (thang 1–5). Rủi ro nào ưu tiên cao hơn theo điểm P×I?",
+    "opts": [
+      "Bằng nhau vì tổng điểm đều xấp xỉ",
+      "A (8 điểm) cao hơn B (7 điểm)",
+      "B (10 điểm) cao hơn A (8 điểm)",
+      "Không so sánh được vì khác loại"
+    ],
+    "ans": 2,
+    "ex": "Rủi ro B có điểm P × I = 2 × 5 = 10, cao hơn rủi ro A (4 × 2 = 8) nên được ưu tiên xử lý cao hơn."
+  },
+  {
+    "id": "c4_16",
+    "c": 4,
+    "t": "Chiến lược định giá",
+    "q": "Khi định giá sản phẩm mới dựa trên giá trị cảm nhận và mức độ sẵn lòng chi trả của khách hàng thay vì chỉ cộng biên lợi nhuận vào giá vốn, doanh nghiệp đang áp dụng chiến lược nào?",
+    "opts": [
+      "Định giá thâm nhập thị trường (Penetration Pricing)",
+      "Định giá dựa trên giá trị (Value-Based Pricing)",
+      "Định giá theo đối thủ cạnh tranh (Competitive Pricing)",
+      "Định giá cộng chi phí (Cost-Plus Pricing)"
+    ],
+    "ans": 1,
+    "ex": "Định giá dựa trên giá trị (Value-Based Pricing) lấy giá trị cảm nhận của khách hàng làm nền tảng thiết lập mức giá."
+  },
+  {
+    "id": "c4_17",
+    "c": 4,
+    "t": "Phân tích PESTEL",
+    "q": "Shop bán đồ điện tử nhập khẩu, tỷ giá USD tăng mạnh. Yếu tố PESTEL và hành động phù hợp?",
+    "opts": [
+      "Technological — chuyển sang nền tảng website khác",
+      "Social — đổi thông điệp quảng cáo theo tâm lý khách",
+      "Economic — điều chỉnh giá vốn, đàm phán khóa tỷ giá",
+      "Legal — đăng ký lại giấy phép nhập khẩu hàng hóa"
+    ],
+    "ans": 2,
+    "ex": "Biến động tỷ giá thuộc yếu tố Kinh tế (Economic), cần tính lại giá vốn/giá bán và đàm phán tỷ giá hoặc nguồn cung phù hợp."
+  },
+  {
+    "id": "c4_18",
+    "c": 4,
+    "t": "Logistics ngược",
+    "q": "Ngành thời trang online có tỷ lệ hoàn 15%. Vì sao thiết kế Reverse Logistics là quyết định chiến lược chứ không chỉ vận hành?",
+    "opts": [
+      "Vì đơn vị vận chuyển chịu toàn bộ chi phí của hàng hoàn trả",
+      "Vì luật bắt buộc nhận mọi hàng hoàn",
+      "Vì chỉ liên quan đến bộ phận kho, không ảnh hưởng bộ phận khác",
+      "Vì tác động đến biên lợi nhuận, tồn kho và mua lại"
+    ],
+    "ans": 3,
+    "ex": "Với tỷ lệ hoàn 15%, Reverse Logistics ảnh hưởng trực tiếp đến chi phí/biên lợi nhuận, vòng quay hàng tồn kho và tỷ lệ khách quay lại."
+  },
+  {
+    "id": "c4_19",
+    "c": 4,
+    "t": "Pháp lý TMĐT",
+    "q": "Shop tự xây website bán hàng (không phải sàn) cho thương nhân. Nghĩa vụ hành chính cơ bản với Bộ Công Thương là gì?",
+    "opts": [
+      "Đăng ký website cung cấp dịch vụ sàn",
+      "Xin giấy phép mạng xã hội",
+      "Thông báo website TMĐT bán hàng",
+      "Không cần thực hiện gì"
+    ],
+    "ans": 2,
+    "ex": "Website thương mại điện tử bán hàng của thương nhân/tổ chức/cá nhân cần thực hiện thủ tục thông báo với Bộ Công Thương theo quy định hiện hành."
+  },
+  {
+    "id": "c4_20",
+    "c": 4,
+    "t": "Pháp lý & Quảng cáo",
+    "q": "Một nhóm dự định livestream bán thực phẩm chức năng, cam kết 'chữa khỏi tiểu đường'. Rủi ro pháp lý lớn nhất là gì?",
+    "opts": [
+      "Phát trực tiếp bằng điện thoại cá nhân",
+      "Không thuê MC chuyên nghiệp dẫn chương trình",
+      "Livestream kéo dài quá 2 giờ liên tục",
+      "Quảng cáo sai sự thật về công dụng chữa bệnh"
+    ],
+    "ans": 3,
+    "ex": "Thực phẩm chức năng không phải thuốc chữa bệnh; cam kết chữa khỏi bệnh là hành vi quảng cáo sai sự thật/thổi phồng công dụng vi phạm pháp luật."
+  },
+  {
+    "id": "c4_21",
+    "c": 4,
+    "t": "Ma trận SWOT",
+    "q": "Trong phân tích SWOT, việc kết hợp Điểm mạnh (Strengths) với Cơ hội (Opportunities) nhằm xây dựng chiến lược nào?",
+    "opts": [
+      "Chiến lược WT (khắc phục điểm yếu và né tránh đe dọa)",
+      "Chiến lược WO (tận dụng cơ hội để khắc phục điểm yếu)",
+      "Chiến lược SO (phát huy điểm mạnh để nắm bắt cơ hội)",
+      "Chiến lược ST (dùng điểm mạnh để giảm thiểu đe dọa)"
+    ],
+    "ans": 2,
+    "ex": "Chiến lược SO dùng điểm mạnh nội bộ để khai thác các cơ hội từ môi trường bên ngoài."
+  },
+  {
+    "id": "c4_22",
+    "c": 4,
+    "t": "Porter's Five Forces",
+    "q": "Mở shop trên sàn chỉ mất vài giờ và chi phí thấp. Điều này tác động trực tiếp đến lực lượng nào?",
+    "opts": [
+      "Mối đe dọa sản phẩm thay thế giảm",
+      "Nguy cơ từ đối thủ mới gia nhập tăng",
+      "Quyền lực nhà cung cấp giảm mạnh",
+      "Quyền lực thương lượng người mua giảm"
+    ],
+    "ans": 1,
+    "ex": "Chi phí và thời gian mở gian hàng thấp làm giảm rào cản gia nhập, khiến nguy cơ đối thủ mới gia nhập tăng lên."
+  },
+  {
+    "id": "c4_23",
+    "c": 4,
+    "t": "Phân tích PESTEL",
+    "q": "Xu hướng người tiêu dùng trẻ ưu tiên bao bì không nhựa, sẵn sàng trả thêm cho sản phẩm 'xanh'. Nên xếp vào PESTEL thế nào cho chính xác?",
+    "opts": [
+      "Technological — công nghệ sản xuất bao bì phân hủy sinh học",
+      "Social (hành vi tiêu dùng), có thể liên kết Environmental",
+      "Political — chính sách nhà nước khuyến khích tiêu dùng xanh",
+      "Legal — quy định bắt buộc về bao bì sản phẩm thân thiện"
+    ],
+    "ans": 1,
+    "ex": "Hành vi và thị hiếu người tiêu dùng thuộc yếu tố Xã hội (Social), đồng thời gắn với yếu tố Môi trường (Environmental) về giảm nhựa/bền vững."
+  },
+  {
+    "id": "c4_24",
+    "c": 4,
+    "t": "Ma trận SWOT",
+    "q": "SWOT ghi điểm mạnh: 'Sản phẩm chất lượng, giá tốt, đội ngũ nhiệt tình'. Nhận xét đúng nhất?",
+    "opts": [
+      "Chung chung, không so sánh với đối thủ",
+      "Sai vì điểm mạnh phải là các yếu tố bên ngoài dự án",
+      "Đầy đủ, dùng được ngay",
+      "Cần gộp cả cơ hội vào cùng ô để phân tích toàn diện"
+    ],
+    "ans": 0,
+    "ex": "Các nhận định chung chung như 'chất lượng', 'giá tốt', 'nhiệt tình' thiếu căn cứ cụ thể và thiếu sự so sánh tương quan với đối thủ."
+  },
+  {
+    "id": "c4_25",
+    "c": 4,
+    "t": "Chiến lược đa kênh & Kênh sở hữu",
+    "q": "Với tình huống phụ thuộc sàn ở câu trên, chiến lược giảm rủi ro hợp lý nhất?",
+    "opts": [
+      "Tăng giá bán thêm 4% để bù phần phí tăng",
+      "Rút khỏi sàn ngay",
+      "Đa kênh, xây kênh sở hữu (website, CRM)",
+      "Chấp nhận vì shop nhỏ không có lựa chọn khác"
+    ],
+    "ans": 2,
+    "ex": "Mở rộng đa kênh và xây dựng kênh sở hữu (website, dữ liệu CRM) giúp giảm sự phụ thuộc vào thuật toán, phí hoặc chính sách của một sàn duy nhất."
+  },
+  {
+    "id": "c4_26",
+    "c": 4,
+    "t": "Lựa chọn đơn vị vận chuyển",
+    "q": "So sánh GHN và GHTK cho shop thời trang 50 đơn/ngày, tiêu chí quan trọng nhất cần thử nghiệm thực tế là gì?",
+    "opts": [
+      "Tổng số nhân viên giao hàng của đơn vị",
+      "Logo, màu sắc và độ nhận diện thương hiệu",
+      "Tỷ lệ giao thành công, tốc độ đối soát",
+      "Số năm thành lập và số giải thưởng đạt được"
+    ],
+    "ans": 2,
+    "ex": "Tỷ lệ giao thành công và tốc độ đối soát COD ảnh hưởng trực tiếp đến chi phí hoàn trả và vòng quay dòng tiền của shop."
+  },
+  {
+    "id": "c4_27",
+    "c": 4,
+    "t": "Risk Register & Trigger",
+    "q": "Risk Register của nhóm liệt kê 20 rủi ro nhưng không có cột 'Dấu hiệu cảnh báo (Trigger)'. Hậu quả thực tế là gì?",
+    "opts": [
+      "Không biết lúc nào cần kích hoạt ứng phó",
+      "Bảng bị vượt quá khổ giấy A4 khi in",
+      "Không tính được điểm xác suất × tác động",
+      "Không xác định được tên và nhóm của rủi ro"
+    ],
+    "ans": 0,
+    "ex": "Không có Trigger khiến nhóm khó nhận biết thời điểm rủi ro bắt đầu xuất hiện để kích hoạt phương án ứng phó kịp thời."
+  },
+  {
+    "id": "c4_28",
+    "c": 4,
+    "t": "Vận chuyển hàng cồng kềnh",
+    "q": "Shop bán hàng cồng kềnh (nệm, kệ tủ) ở TP.HCM. Đơn vị/kênh giao hàng nào phù hợp nhất trong các phương án?",
+    "opts": [
+      "Chỉ cho khách tự đến kho nhận hàng trực tiếp",
+      "Dịch vụ hàng cồng kềnh hoặc xe tải nội thành",
+      "Giao qua dịch vụ bưu phẩm thư tín thông thường",
+      "Giao bằng dịch vụ giao đồ ăn để tiết kiệm phí"
+    ],
+    "ans": 1,
+    "ex": "Hàng cồng kềnh như nệm, kệ tủ cần dịch vụ giao hàng nặng/cồng kềnh hoặc xe tải nội thành phù hợp kích thước và tải trọng."
+  },
+  {
+    "id": "c4_29",
+    "c": 4,
+    "t": "An toàn thông tin & Phishing",
+    "q": "Nhân viên CSKH nhận tin nhắn 'Sàn yêu cầu xác minh tài khoản, vui lòng nhập mật khẩu tại link sau'. Đây là rủi ro bảo mật gì và nên làm gì?",
+    "opts": [
+      "Lỗi SSL — gia hạn chứng chỉ bảo mật",
+      "Spam SEO — báo cáo vi phạm lên Google",
+      "Phishing — xác minh qua kênh chính thức",
+      "DDoS — tắt website ngay để bảo vệ máy chủ"
+    ],
+    "ans": 2,
+    "ex": "Tin nhắn/link giả mạo yêu cầu nhập mật khẩu là tấn công lừa đảo (Phishing); cần kiểm tra và xác minh qua kênh chính thức của sàn."
+  },
+  {
+    "id": "c4_30",
+    "c": 4,
+    "t": "Phân tích PESTEL",
+    "q": "Một nhóm viết PESTEL: 'Kinh tế Việt Nam tăng trưởng 6%'. Theo giáo trình, câu này còn thiếu gì?",
+    "opts": [
+      "Tác động và hành động đề xuất",
+      "Biểu đồ minh họa tăng trưởng 5 năm qua",
+      "Nguồn trích dẫn số liệu từ World Bank",
+      "Bảng so sánh với Thái Lan và Indonesia"
+    ],
+    "ans": 0,
+    "ex": "Phân tích PESTEL cần nối dữ kiện vĩ mô với mức độ tác động đến dự án và đề xuất hành động ứng phó/tận dụng cụ thể."
+  },
+  {
+    "id": "c4_31",
+    "c": 4,
+    "t": "Ma trận SWOT",
+    "q": "Điểm mạnh: đội ngũ làm video giỏi. Cơ hội: TikTok Shop tăng trưởng mạnh. Chiến lược nào thuộc ô SO?",
+    "opts": [
+      "Giảm giá sâu trên TikTok để chống đối thủ cạnh tranh",
+      "Rút khỏi TikTok để tránh rủi ro thuật toán thay đổi",
+      "Bán bằng video ngắn, livestream trên TikTok Shop",
+      "Thuê agency sản xuất video vì nhóm thiếu kỹ năng"
+    ],
+    "ans": 2,
+    "ex": "Tận dụng năng lực làm video ngắn/livestream để khai thác tăng trưởng trên TikTok Shop là chiến lược SO điển hình."
+  },
+  {
+    "id": "c4_32",
+    "c": 4,
+    "t": "Pháp lý dữ liệu cá nhân",
+    "q": "Một form đăng ký có ô 'Đồng ý nhận tin marketing' được tích sẵn. Theo NĐ 13/2023, cách thiết kế đúng là?",
+    "opts": [
+      "Bắt buộc tích mới cho mua hàng",
+      "Ẩn ô này đi",
+      "Giữ tích sẵn để tăng tỷ lệ đăng ký",
+      "Để trống, khách tự tích nếu đồng ý"
+    ],
+    "ans": 3,
+    "ex": "Theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân, sự đồng ý cần thể hiện rõ ràng, tự nguyện; ô đồng ý nên để trống để người dùng chủ động chọn."
+  },
+  {
+    "id": "c4_33",
+    "c": 4,
+    "t": "Ứng phó rủi ro",
+    "q": "Để giảm nguy cơ hàng bị vỡ, shop gốm dùng hộp carton 5 lớp và chèn xốp. Đây là chiến lược gì?",
+    "opts": [
+      "Chấp nhận (Accept)",
+      "Né tránh (Avoid)",
+      "Chuyển giao (Transfer)",
+      "Giảm thiểu (Mitigate)"
+    ],
+    "ans": 3,
+    "ex": "Tăng cường vật liệu đóng gói bảo vệ nhằm giảm xác suất vỡ và mức độ thiệt hại là chiến lược giảm thiểu rủi ro (Mitigate)."
+  },
+  {
+    "id": "c4_34",
+    "c": 4,
+    "t": "Phân tích cạnh tranh",
+    "q": "Case Temu vào Việt Nam: giá cực rẻ, ship từ Trung Quốc. Với shop thời trang nội địa, nhận định nào thể hiện phân tích đúng?",
+    "opts": [
+      "Cạnh tranh bằng tốc độ, đổi trả, bản địa hóa",
+      "Nên chuyển hẳn sang bán offline để tránh cạnh tranh online",
+      "Phải giảm giá ngang Temu để giữ chân khách hàng",
+      "Temu không ảnh hưởng vì khác ngành và khác phân khúc"
+    ],
+    "ans": 0,
+    "ex": "Shop nội địa có thể phát huy lợi thế giao hàng nhanh trong nước, đổi trả thuận tiện và thiết kế/thông điệp phù hợp khách hàng trong nước."
+  },
+  {
+    "id": "c5_01",
+    "c": 5,
+    "t": "WBS",
+    "q": "Kỹ thuật phân rã một dự án lớn thành các nhóm công việc nhỏ có thể quản lý được gọi là gì?",
+    "opts": [
+      "Gantt Chart",
+      "WBS (Work Breakdown Structure)",
+      "Lean Canvas",
+      "PESTEL"
+    ],
+    "ans": 1,
+    "ex": "WBS phân rã phạm vi và sản phẩm bàn giao của dự án thành các gói công việc nhỏ hơn, dễ lập kế hoạch, ước lượng và kiểm soát."
+  },
+  {
+    "id": "c5_02",
+    "c": 5,
+    "t": "Scope Creep",
+    "q": "Hiện tượng các yêu cầu và tính năng phát sinh thêm ngoài kế hoạch làm kéo dài thời gian và chi phí gọi là gì?",
+    "opts": [
+      "Scope Creep (Phình đại phạm vi)",
+      "Out of Scope",
+      "Risk Management",
+      "Over-budget"
+    ],
+    "ans": 0,
+    "ex": "Scope Creep là việc phạm vi công việc mở rộng dần ngoài kế hoạch ban đầu mà không được kiểm soát và điều chỉnh tương ứng về thời gian/ngân sách."
+  },
+  {
+    "id": "c5_03",
+    "c": 5,
+    "t": "Scope Creep & WBS",
+    "q": "Hiện tượng \"Phình đại phạm vi\" (Scope Creep) gây ra tác hại gì cho dự án TMĐT và được kiểm soát bằng công cụ nào?",
+    "opts": [
+      "Giúp giảm chi phí; kiểm soát bằng bảng khảo sát.",
+      "Kéo theo công việc phát sinh, gây trễ tiến độ và vượt ngân sách; kiểm soát bằng việc xác định rõ In-Scope / Out-of-Scope và xây dựng WBS.",
+      "Làm tăng tỷ lệ chuyển đổi đơn hàng; kiểm soát bằng quảng cáo Facebook.",
+      "Làm cho dự án hoàn thành sớm hơn dự kiến."
+    ],
+    "ans": 1,
+    "ex": "Scope creep gây trễ hạn và đội chi phí; cần giới hạn rõ In-Scope/Out-of-Scope, xây dựng WBS chặt chẽ và áp dụng quy trình kiểm soát thay đổi."
+  },
+  {
+    "id": "c5_04",
+    "c": 5,
+    "t": "Phạm vi dự án",
+    "q": "Phân định rõ danh mục IN SCOPE và OUT OF SCOPE mang lại lợi ích trực tiếp nào?",
+    "opts": [
+      "Tăng gấp đôi ngân sách dự án.",
+      "Tránh phát sinh công việc ngoài kế hoạch, bảo vệ tiến độ và ngân sách cam kết.",
+      "Thay thế biểu đồ Gantt.",
+      "Giảm số lượng nhân sự dự án."
+    ],
+    "ans": 1,
+    "ex": "Xác định ranh giới In-Scope và Out-of-Scope giúp hạn chế làm lan man hạng mục ngoài phạm vi, bảo vệ tiến độ và ngân sách."
+  },
+  {
+    "id": "c5_05",
+    "c": 5,
+    "t": "WBS",
+    "q": "Một nhiệm vụ trong WBS được coi là đạt yêu cầu về độ chi tiết khi nào?",
+    "opts": [
+      "Chứa tất cả các bước của 6 chương học phần.",
+      "Đủ cụ thể để giao trách nhiệm cho một cá nhân và ước tính được thời gian/chi phí.",
+      "Tên nhiệm vụ kéo dài hơn 3 dòng.",
+      "Không cần người chịu trách nhiệm."
+    ],
+    "ans": 1,
+    "ex": "Gói công việc ở mức phù hợp cần đủ rõ đầu ra để giao trách nhiệm cụ thể và ước lượng được thời gian cũng như chi phí."
+  },
+  {
+    "id": "c5_06",
+    "c": 5,
+    "t": "Quản trị rủi ro kỹ thuật & hạ tầng",
+    "q": "Khi dự án TMĐT đối mặt với rủi ro \"hệ thống bị sập do lượng truy cập tăng đột biến\", giải pháp kiểm soát chủ động là gì?",
+    "opts": [
+      "Đợi sập web rồi mới thuê thợ sửa.",
+      "Dự trù hạ tầng điện toán đám mây có khả năng tự động mở rộng (auto-scaling) và kiểm thử tải trước khi chạy chiến dịch.",
+      "Tắt chiến dịch quảng cáo.",
+      "Xóa bớt hình ảnh sản phẩm."
+    ],
+    "ans": 1,
+    "ex": "Kết hợp hạ tầng có khả năng auto-scaling và kiểm thử tải (load testing) trước chiến dịch giúp ứng phó chủ động khi traffic tăng đột biến."
+  },
+  {
+    "id": "c5_07",
+    "c": 5,
+    "t": "Điểm hòa vốn dự án",
+    "q": "Dự án TMĐT có tổng chi phí cố định (phát triển web, lương cố định) là 120.000.000 VNĐ. Mỗi sản phẩm bán ra với giá 500.000 VNĐ, chi phí biến đổi (giá vốn + đóng gói giao hàng) là 300.000 VNĐ/sản phẩm. Doanh nghiệp cần bán bao nhiêu sản phẩm để đạt điểm hòa vốn?",
+    "opts": [
+      "400 sản phẩm",
+      "600 sản phẩm",
+      "240 sản phẩm",
+      "1.000 sản phẩm"
+    ],
+    "ans": 1,
+    "ex": "Lợi nhuận đóng góp/sản phẩm = 500.000 - 300.000 = 200.000 VNĐ → Q = 120.000.000 / 200.000 = 600 sản phẩm."
+  },
+  {
+    "id": "c5_08",
+    "c": 5,
+    "t": "Tam giác đánh đổi dự án",
+    "q": "Trong quản lý dự án (Scope - Time - Cost), nếu khách hàng yêu cầu bổ sung tính năng Thanh toán trả góp (Mở rộng Scope) nhưng bắt buộc giữ nguyên mốc ngày hoàn thành (Time), nhóm dự án phải điều chỉnh yếu tố nào?",
+    "opts": [
+      "Giảm chi phí bảo mật",
+      "Tăng Ngân sách / Chi phí (Cost) để gia tăng nguồn lực lập trình làm song song",
+      "Bỏ qua bước kiểm thử sản phẩm",
+      "Tự động hủy dự án"
+    ],
+    "ans": 1,
+    "ex": "Khi tăng phạm vi (Scope) mà giữ nguyên thời hạn (Time), thường cần tăng nguồn lực/ngân sách (Cost) hoặc đánh đổi các yếu tố liên quan."
+  },
+  {
+    "id": "c5_09",
+    "c": 5,
+    "t": "Cấu trúc chi phí",
+    "q": "Ở giai đoạn đầu mới ra mắt khi nhu cầu thị trường chưa ổn định, chiến lược cấu trúc chi phí nào giúp dự án linh hoạt và giảm rủi ro tài chính?",
+    "opts": [
+      "Đầu tư văn phòng lớn, kho riêng cố định và biên chế nhân sự dày ngay từ tháng đầu",
+      "Ưu tiên biến phí theo sản lượng/doanh thu, hạn chế tối đa định phí cồng kềnh",
+      "Chuyển toàn bộ chi phí quảng cáo thành chi phí cố định dài hạn trong 3 năm",
+      "Không ghi nhận chi phí vận hành vào ngân sách dự án"
+    ],
+    "ans": 1,
+    "ex": "Giữ định phí thấp và ưu tiên biến phí theo sản lượng/đơn hàng giúp giảm áp lực dòng tiền khi doanh số ban đầu chưa ổn định."
+  },
+  {
+    "id": "c5_10",
+    "c": 5,
+    "t": "WBS",
+    "q": "WBS của nhóm được tổ chức theo phòng ban (Marketing / Kỹ thuật / Vận hành) và gồm cả 'họp nhóm thứ 2'. Nhận xét đúng nhất?",
+    "opts": [
+      "Nên chia theo tên thành viên để rõ trách nhiệm từng người",
+      "Cần loại bỏ hết các công việc quản lý dự án ra khỏi WBS",
+      "Đúng chuẩn vì chia theo phòng ban giúp giao việc dễ dàng nhất",
+      "Nên chia theo sản phẩm bàn giao, gom họp vào nhánh QLDA"
+    ],
+    "ans": 3,
+    "ex": "WBS nên định hướng theo đầu ra/sản phẩm bàn giao, còn các công việc điều phối/họp nên đưa vào nhánh quản lý dự án."
+  },
+  {
+    "id": "c5_11",
+    "c": 5,
+    "t": "Dự báo doanh thu",
+    "q": "Dự báo: 10.000 lượt truy cập/tháng, CR 1,5%, AOV 280k. Doanh thu dự kiến là?",
+    "opts": [
+      "28 triệu đồng",
+      "15 triệu đồng",
+      "42 triệu đồng",
+      "4,2 triệu đồng"
+    ],
+    "ans": 2,
+    "ex": "Số đơn dự kiến = 10.000 × 1,5% = 150 đơn; Doanh thu = 150 × 280.000đ = 42.000.000đ (42 triệu đồng)."
+  },
+  {
+    "id": "c5_12",
+    "c": 5,
+    "t": "Dòng tiền & COD",
+    "q": "Dự án báo lãi trên giấy nhờ doanh thu COD lớn, nhưng thường thiếu tiền trả nhà cung cấp. Nguyên nhân hợp lý nhất?",
+    "opts": [
+      "Doanh thu bị ghi nhận sai kỳ kế toán",
+      "Nhân sự quá ít để xử lý toàn bộ đơn hàng",
+      "Giá bán đang cao hơn đối thủ cạnh tranh",
+      "Tiền bị giam ở COD và tồn kho"
+    ],
+    "ans": 3,
+    "ex": "Lợi nhuận kế toán chưa phản ánh tiền mặt thực tế khi tiền thu hộ COD chưa đối soát/chuyển về và vốn đang nằm ở hàng tồn kho."
+  },
+  {
+    "id": "c5_13",
+    "c": 5,
+    "t": "Quỹ dự phòng ngân sách",
+    "q": "Ngân sách dự án 100 triệu. Theo thông lệ quản lý rủi ro tài chính, nên làm gì với khoản dự phòng?",
+    "opts": [
+      "Không cần dự phòng nếu kế hoạch được lập kỹ",
+      "Dự phòng khoảng 80% ngân sách cho an toàn",
+      "Dồn toàn bộ ngân sách cho quảng cáo tháng đầu",
+      "Dành khoảng 10–15% làm quỹ dự phòng rủi ro"
+    ],
+    "ans": 3,
+    "ex": "Trích khoảng 10–15% ngân sách làm quỹ dự phòng rủi ro giúp dự án có đệm tài chính khi phát sinh biến động thực tế."
+  },
+  {
+    "id": "c5_14",
+    "c": 5,
+    "t": "Ước lượng PERT",
+    "q": "Khi tính thời gian hoàn thành công việc theo phương pháp ước lượng 3 điểm PERT, trọng số của kịch bản khả dĩ nhất (Most Likely - M) là bao nhiêu?",
+    "opts": [
+      "1",
+      "2",
+      "4",
+      "6"
+    ],
+    "ans": 2,
+    "ex": "Trong công thức PERT t_e = (O + 4M + P) / 6, kịch bản khả dĩ nhất (M) có trọng số là 4."
+  },
+  {
+    "id": "c5_15",
+    "c": 5,
+    "t": "Đường găng (CPM)",
+    "q": "Trên sơ đồ mạng dự án (CPM), chuỗi các công việc có tổng thời gian dài nhất và thời gian dự trữ (Slack) bằng 0 được gọi là gì?",
+    "opts": [
+      "Đường găng (Critical Path)",
+      "Đường cơ sở (Baseline)",
+      "Gói công việc (Work Package)",
+      "Cột mốc dự án (Milestone)"
+    ],
+    "ans": 0,
+    "ex": "Đường găng (Critical Path) là chuỗi công việc dài nhất quyết định tổng thời gian hoàn thành dự án và có slack bằng 0."
+  },
+  {
+    "id": "c5_16",
+    "c": 5,
+    "t": "Runway dòng tiền",
+    "q": "Dự án có 90 triệu tiền mặt, mỗi tháng thu 20 triệu, chi 50 triệu. Runway là bao lâu?",
+    "opts": [
+      "4,5 tháng",
+      "3 tháng",
+      "6 tháng",
+      "1,8 tháng"
+    ],
+    "ans": 1,
+    "ex": "Mức thâm hụt tiền mặt ròng mỗi tháng = 50 triệu - 20 triệu = 30 triệu/tháng; Runway = 90 triệu / 30 triệu = 3 tháng."
+  },
+  {
+    "id": "c5_17",
+    "c": 5,
+    "t": "Đường găng & Slack",
+    "q": "Công việc 'thiết kế banner' có slack 4 ngày bị trễ 2 ngày; 'tích hợp cổng thanh toán' (slack 0) trễ 1 ngày. PM nên ưu tiên xử lý việc nào?",
+    "opts": [
+      "Thiết kế banner, vì đang trễ nhiều ngày hơn",
+      "Cả hai như nhau",
+      "Cổng thanh toán, vì thuộc đường găng",
+      "Không cần xử lý, vì tổng trễ chưa đến 1 tuần"
+    ],
+    "ans": 2,
+    "ex": "Tích hợp cổng thanh toán có slack = 0 (thuộc đường găng) nên trễ 1 ngày sẽ làm lùi ngày hoàn thành dự án, cần ưu tiên xử lý trước."
+  },
+  {
+    "id": "c5_18",
+    "c": 5,
+    "t": "Ước lượng PERT",
+    "q": "Ước lượng PERT cho công việc: Lạc quan 2, Khả dĩ nhất 5, Bi quan 14 ngày. Thời gian kỳ vọng là bao nhiêu?",
+    "opts": [
+      "5 ngày",
+      "8 ngày",
+      "6 ngày",
+      "7 ngày"
+    ],
+    "ans": 2,
+    "ex": "t_e = (2 + 4×5 + 14) / 6 = 36 / 6 = 6 ngày."
+  },
+  {
+    "id": "c5_19",
+    "c": 5,
+    "t": "Communication Plan",
+    "q": "Kế hoạch truyền thông dự án (Communication Plan) cần xác định điều gì?",
+    "opts": [
+      "Kịch bản livestream bán hàng hằng tuần",
+      "Thông điệp quảng cáo gửi đến khách hàng",
+      "Danh sách hashtag cho kênh TikTok",
+      "Ai nhận tin gì, qua kênh nào, khi nào"
+    ],
+    "ans": 3,
+    "ex": "Communication Plan xác định đối tượng nhận thông tin, nội dung, kênh truyền tải và tần suất/thời điểm cập nhật trong dự án."
+  },
+  {
+    "id": "c5_20",
+    "c": 5,
+    "t": "LTV & CAC",
+    "q": "LTV = 960k, CAC = 450k. Đánh giá đúng về mô hình?",
+    "opts": [
+      "Tỷ lệ ~2,1 — dưới ngưỡng 3, cần giảm CAC hoặc tăng LTV",
+      "Đang lỗ nặng, cần dừng toàn bộ hoạt động quảng cáo",
+      "Không đủ dữ liệu để đưa ra bất kỳ đánh giá nào",
+      "Rất tốt vì LTV lớn hơn CAC nên chắc chắn sinh lời bền vững"
+    ],
+    "ans": 0,
+    "ex": "Tỷ lệ LTV/CAC ≈ 2,13 nằm dưới mức tham chiếu ~3, cho thấy cần tối ưu thêm để giảm CAC hoặc tăng giá trị vòng đời khách hàng."
+  },
+  {
+    "id": "c5_21",
+    "c": 5,
+    "t": "Skills Matrix",
+    "q": "Skills Matrix cho thấy không ai trong nhóm biết chạy Facebook Ads, trong khi kế hoạch dựa 60% vào kênh này. Hành động hợp lý nhất?",
+    "opts": [
+      "Lập kế hoạch đào tạo/thuê và ghi vào rủi ro",
+      "Giao cho thành viên đang ít việc nhất trong nhóm",
+      "Bỏ hoàn toàn kênh Facebook, chuyển sang kênh khác",
+      "Giữ nguyên kế hoạch, vừa chạy vừa học khi bắt đầu"
+    ],
+    "ans": 0,
+    "ex": "Khi thiếu kỹ năng cốt lõi cho kênh chiếm tỷ trọng lớn, cần đào tạo/thuê bổ sung nhân sự và theo dõi rủi ro này trong Risk Register."
+  },
+  {
+    "id": "c5_22",
+    "c": 5,
+    "t": "Gantt Chart & Phụ thuộc",
+    "q": "Gantt Chart cho thấy 'Chạy quảng cáo' bắt đầu trước 'Hoàn thiện trang sản phẩm'. Vấn đề cần sửa?",
+    "opts": [
+      "Biểu đồ thiếu màu sắc phân biệt các nhóm việc",
+      "Không có vấn đề, chạy song song giúp tiết kiệm thời gian",
+      "Thanh Gantt của hạng mục quảng cáo quá ngắn",
+      "Sai quan hệ phụ thuộc — ads cần trang đích sẵn sàng"
+    ],
+    "ans": 3,
+    "ex": "Trang sản phẩm/đích cần hoàn thiện trước khi chạy quảng cáo để đảm bảo trải nghiệm và tỷ lệ chuyển đổi khi kéo traffic."
+  },
+  {
+    "id": "c5_23",
+    "c": 5,
+    "t": "Tối ưu LTV",
+    "q": "Để cải thiện LTV/CAC, phương án nào tác động lên LTV thay vì CAC?",
+    "opts": [
+      "Đàm phán chi phí thuê KOC thấp hơn mỗi tháng",
+      "Tăng tỷ lệ chuyển đổi của trang đích quảng cáo",
+      "Tối ưu nhắm mục tiêu quảng cáo theo hành vi",
+      "Chương trình thành viên tăng tần suất mua lại"
+    ],
+    "ans": 3,
+    "ex": "Chương trình thành viên thúc đẩy mua lặp lại giúp tăng LTV, trong khi tối ưu giá thuê KOC, CR trang đích hoặc target chủ yếu tác động đến CAC."
+  },
+  {
+    "id": "c5_24",
+    "c": 5,
+    "t": "Gantt Chart",
+    "q": "Trong quản lý dự án, mục đích chính của việc lập biểu đồ Gantt (Gantt Chart) là gì?",
+    "opts": [
+      "Tính toán tổng chi phí khấu hao tài sản cố định",
+      "Phân tích cấu trúc thị phần của đối thủ cạnh tranh",
+      "Trực quan hóa tiến độ, thời gian bắt đầu/kết thúc và sự phụ thuộc của các hạng mục công việc",
+      "Đánh giá mức độ hài lòng của khách hàng sau mua"
+    ],
+    "ans": 2,
+    "ex": "Gantt Chart giúp trực quan hóa lịch trình bắt đầu, kết thúc, thời lượng và mối liên hệ giữa các đầu việc theo thời gian."
+  },
+  {
+    "id": "c5_25",
+    "c": 5,
+    "t": "Điều phối nhân sự trên đường găng",
+    "q": "Sau 3 tuần, một thành viên liên tục trễ deadline, ảnh hưởng đường găng. Cách xử lý phù hợp nhất với vai trò PM?",
+    "opts": [
+      "Bỏ qua để giữ hòa khí trong nhóm đến cuối kỳ",
+      "Trao đổi riêng, tìm nguyên nhân",
+      "Tự làm thay toàn bộ phần việc để kịp tiến độ",
+      "Báo giảng viên để trừ điểm thành viên đó ngay"
+    ],
+    "ans": 1,
+    "ex": "PM nên trao đổi trực tiếp để tìm nguyên nhân thực sự (khối lượng, kỹ năng, vướng mắc đầu vào) và phối hợp hướng tháo gỡ."
+  },
+  {
+    "id": "c5_26",
+    "c": 5,
+    "t": "Gói công việc WBS",
+    "q": "Gói công việc nào được phân rã đúng mức trong WBS?",
+    "opts": [
+      "Xây dựng thương hiệu mạnh",
+      "Làm marketing cho dự án",
+      "Phát triển kinh doanh online",
+      "Chụp 30 ảnh bộ sưu tập Hè"
+    ],
+    "ans": 3,
+    "ex": "'Chụp 30 ảnh bộ sưu tập Hè' có phạm vi, khối lượng và đầu ra cụ thể để giao việc và ước lượng nguồn lực."
+  },
+  {
+    "id": "c5_27",
+    "c": 5,
+    "t": "Nhận diện rủi ro",
+    "q": "Kỹ thuật nào giúp nhóm nhận diện rủi ro hiệu quả ở buổi đầu lập kế hoạch?",
+    "opts": [
+      "Viết Executive Summary trước",
+      "Brainstorm theo nhánh WBS",
+      "Tính ROI cuối kỳ của dự án",
+      "Đếm lượt like trên fanpage"
+    ],
+    "ans": 1,
+    "ex": "Brainstorm theo từng nhánh WBS giúp rà soát rủi ro có hệ thống theo từng hạng mục công việc của dự án."
+  },
+  {
+    "id": "c5_28",
+    "c": 5,
+    "t": "Giám sát rủi ro",
+    "q": "Nhóm hoàn thành Risk Register ở tuần 1 và không mở lại cho đến cuối kỳ. Sai sót là gì?",
+    "opts": [
+      "Lập Risk Register quá sớm khi chưa có dữ liệu thực tế",
+      "Bỏ qua bước giám sát — rủi ro thay đổi theo tiến trình",
+      "Dự án nhỏ không cần có Risk Register",
+      "Đã làm đúng quy trình vì rủi ro đã được nhận diện đầy đủ"
+    ],
+    "ans": 1,
+    "ex": "Không cập nhật Risk Register định kỳ đồng nghĩa bỏ qua bước giám sát khi rủi ro biến đổi hoặc phát sinh mới theo tiến độ."
+  },
+  {
+    "id": "c5_29",
+    "c": 5,
+    "t": "Ma trận RACI",
+    "q": "Một hoạt động trong RACI không có ai mang chữ 'R'. Điều gì nhiều khả năng xảy ra?",
+    "opts": [
+      "Không ai thực sự làm việc đó",
+      "Người A tự động đảm nhận phần thực hiện",
+      "Chi phí của hoạt động đó sẽ giảm xuống",
+      "Công việc được hoàn thành nhanh hơn"
+    ],
+    "ans": 0,
+    "ex": "R (Responsible) là người trực tiếp thực hiện công việc; thiếu R dễ khiến đầu việc bị bỏ trống hoặc không ai thực thi."
+  },
+  {
+    "id": "c5_30",
+    "c": 5,
+    "t": "Tính chỉ số CAC",
+    "q": "Tháng 1 chi 20 triệu marketing, thu được 400 khách mới. CAC là bao nhiêu?",
+    "opts": [
+      "20.000đ/khách",
+      "50.000đ/khách",
+      "80.000đ/khách",
+      "400.000đ/khách"
+    ],
+    "ans": 1,
+    "ex": "CAC = 20.000.000đ / 400 khách = 50.000đ/khách."
+  },
+  {
+    "id": "c5_31",
+    "c": 5,
+    "t": "Tính chỉ số LTV",
+    "q": "Khách hàng trung bình mua 4 lần/năm, AOV 300k, biên lợi nhuận gộp 40%, gắn bó 2 năm. LTV (theo lợi nhuận gộp) là?",
+    "opts": [
+      "960.000đ",
+      "2.400.000đ",
+      "480.000đ",
+      "1.200.000đ"
+    ],
+    "ans": 0,
+    "ex": "LTV (lợi nhuận gộp) = 300.000đ × 4 × 2 × 40% = 960.000đ."
+  },
+  {
+    "id": "c5_32",
+    "c": 5,
+    "t": "Dự báo doanh thu phễu",
+    "q": "Doanh thu kế hoạch tháng 1 của nhóm là 200 triệu từ shop mới chưa có khách. Đánh giá đúng nhất?",
+    "opts": [
+      "Nên tăng thêm để tạo động lực cho nhóm",
+      "Hợp lý nếu nhóm có quyết tâm cao",
+      "Không cần căn cứ vì chỉ là con số dự báo",
+      "Thiếu căn cứ traffic × CR × AOV"
+    ],
+    "ans": 3,
+    "ex": "Kế hoạch doanh thu cần xây dựng từ cơ sở phễu Traffic × CR × AOV và nguồn lực/ngân sách thực tế thay vì đặt mục tiêu cảm tính."
+  },
+  {
+    "id": "c5_33",
+    "c": 5,
+    "t": "Ma trận RACI",
+    "q": "Ma trận RACI của nhóm cho thấy một thành viên có 'R' ở 18/30 hoạt động, người khác chỉ có 'I'. Vấn đề và hướng xử lý?",
+    "opts": [
+      "Hợp lý vì người đó giỏi nhất nhóm",
+      "Không cần xử lý vì công việc vẫn chạy",
+      "Quá tải, dễ thành điểm nghẽn",
+      "Cần thêm nhiều chữ A cho người đó"
+    ],
+    "ans": 2,
+    "ex": "Dồn quá nhiều đầu việc thực thi (R) cho một người dễ gây quá tải và tắc nghẽn tiến độ, cần phân bổ lại khối lượng hợp lý hơn."
+  },
+  {
+    "id": "c5_34",
+    "c": 5,
+    "t": "Kiểm soát thay đổi & Scope Creep",
+    "q": "Dự án liên tục thêm 'chỉ một chút nữa' mà không điều chỉnh thời gian, nguồn lực. Hệ quả điển hình và nguyên nhân gốc là gì?",
+    "opts": [
+      "Trễ hạn, vượt chi; do không kiểm soát thay đổi",
+      "Chất lượng tăng; do nhóm làm việc chăm chỉ hơn",
+      "Không ảnh hưởng; do mỗi thay đổi đều rất nhỏ",
+      "Tiết kiệm chi phí; do tận dụng nguồn lực sẵn có"
+    ],
+    "ans": 0,
+    "ex": "Cộng dồn thay đổi nhỏ không kiểm soát gây trễ tiến độ và vượt chi phí do thiếu quy trình Change Control."
+  },
+  {
+    "id": "c6_01",
+    "c": 6,
+    "t": "SEO",
+    "q": "Hình thức tiếp thị tối ưu hóa website để xuất hiện tự nhiên trên công cụ tìm kiếm Google gọi là gì?",
+    "opts": [
+      "Search Ads",
+      "Social Ads",
+      "SEO (Search Engine Optimization)",
+      "Affiliate Marketing"
+    ],
+    "ans": 2,
+    "ex": "SEO tối ưu nội dung, cấu trúc kỹ thuật và độ uy tín website để cải thiện thứ hạng tự nhiên trên kết quả tìm kiếm."
+  },
+  {
+    "id": "c6_02",
+    "c": 6,
+    "t": "KOL & KOC",
+    "q": "Sự khác biệt về tạo niềm tin giữa KOL và KOC là gì?",
+    "opts": [
+      "KOL tạo niềm tin từ sự đồng cảm; KOC tạo niềm tin từ bằng cấp.",
+      "KOL dựa trên chuyên môn/thẩm quyền; KOC dựa trên trải nghiệm thực tế và sự đồng cảm.",
+      "KOC chỉ quảng cáo trên TV; KOL chỉ làm trên TikTok.",
+      "KOL không tốn chi phí; KOC chi phí rất cao."
+    ],
+    "ans": 1,
+    "ex": "KOL thường tạo ảnh hưởng nhờ độ phủ hoặc chuyên môn/uy tín, còn KOC tạo sự gần gũi nhờ trải nghiệm và đánh giá cá nhân thực tế."
+  },
+  {
+    "id": "c6_03",
+    "c": 6,
+    "t": "Omnichannel",
+    "q": "Mô hình hợp nhất nhiều kênh bán hàng (Web, App, Store, Sàn) thành một trải nghiệm và dữ liệu đồng nhất gọi là gì?",
+    "opts": [
+      "Single-channel",
+      "Multichannel",
+      "Omnichannel",
+      "Cross-channel"
+    ],
+    "ans": 2,
+    "ex": "Omnichannel hợp nhất dữ liệu và trải nghiệm khách hàng xuyên suốt trên các kênh bán hàng khác nhau."
+  },
+  {
+    "id": "c6_04",
+    "c": 6,
+    "t": "SEO vs Search Ads",
+    "q": "Điểm khác nhau căn bản giữa SEO và Quảng cáo trả phí (Search Ads) là gì?",
+    "opts": [
+      "SEO xuất hiện ngay lập tức; Quảng cáo mất 6 tháng.",
+      "SEO tập trung vào khả năng hiển thị tự nhiên lâu dài; Quảng cáo mua khả năng tiếp cận tức thì bằng ngân sách.",
+      "SEO tốn chi phí quảng cáo hơn Search Ads.",
+      "Search Ads không tốn tiền khi có người nhấp vào."
+    ],
+    "ans": 1,
+    "ex": "SEO xây dựng thứ hạng tự nhiên bền vững theo thời gian, còn Search Ads mang lại lượt hiển thị/click nhanh khi phân bổ ngân sách."
+  },
+  {
+    "id": "c6_05",
+    "c": 6,
+    "t": "Chỉ số Traffic KPI",
+    "q": "Chỉ số Traffic KPI đo lường khía cạnh nào trong phễu chuyển đổi?",
+    "opts": [
+      "Số tiền khách hàng chi tiêu",
+      "Khả năng thu hút người truy cập vào các kênh bán hàng",
+      "Tỷ lệ khách hàng quay lại mua lần 2",
+      "Lợi nhuận ròng của shop"
+    ],
+    "ans": 1,
+    "ex": "Traffic đo lường lượng người truy cập vào website/gian hàng/kênh bán hàng từ các nguồn khác nhau."
+  },
+  {
+    "id": "c6_06",
+    "c": 6,
+    "t": "Đo lường hiệu quả phễu",
+    "q": "Tại sao chỉ nhìn vào lượt Xem (Views) hoặc Thích (Likes) lại chưa đánh giá đúng hiệu quả TMĐT?",
+    "opts": [
+      "Vì lượt thích không lưu trữ được.",
+      "Vì lượt thích không tự động biến thành đơn hàng; cần nối chuỗi Traffic -> Conversion -> Orders -> Revenue.",
+      "Vì lượt xem luôn bị sai lệch.",
+      "Vì quảng cáo không tính tiền lượt xem."
+    ],
+    "ans": 1,
+    "ex": "Views/Likes chỉ là chỉ số tương tác bề mặt; hiệu quả kinh doanh cần gắn với chuyển đổi, đơn hàng và doanh thu/lợi nhuận."
+  },
+  {
+    "id": "c6_07",
+    "c": 6,
+    "t": "Tính chỉ số CAC",
+    "q": "Một doanh nghiệp TMĐT chi 30.000.000 VNĐ cho chiến dịch Marketing & Bán hàng trong tháng và thu về 600 khách hàng mới. Chi phí thu hút một khách hàng mới (CAC) là bao nhiêu?",
+    "opts": [
+      "30.000 VNĐ.",
+      "50.000 VNĐ.",
+      "60.000 VNĐ.",
+      "500.000 VNĐ."
+    ],
+    "ans": 1,
+    "ex": "CAC = 30.000.000 / 600 = 50.000 VNĐ."
+  },
+  {
+    "id": "c6_08",
+    "c": 6,
+    "t": "Tính chỉ số CLV",
+    "q": "Một khách hàng mua sắm tại gian hàng trực tuyến với giá trị trung bình mỗi đơn là 400.000 VNĐ, tần suất mua 5 lần/năm, và duy trì mối quan hệ trong 2 năm. Giá trị vòng đời của khách hàng (CLV) này là bao nhiêu?",
+    "opts": [
+      "2.000.000 VNĐ.",
+      "4.000.000 VNĐ.",
+      "8.000.000 VNĐ.",
+      "1.000.000 VNĐ."
+    ],
+    "ans": 1,
+    "ex": "CLV = 400.000 × 5 × 2 = 4.000.000 VNĐ."
+  },
+  {
+    "id": "c6_09",
+    "c": 6,
+    "t": "Tính CR & AOV",
+    "q": "Website ghi nhận 25.000 lượt truy cập, tạo ra 1.000 đơn hàng thành công với tổng doanh thu thu về là 500.000.000 VNĐ. Tỷ lệ chuyển đổi (Conversion Rate) và Giá trị đơn hàng trung bình (AOV) lần lượt là:",
+    "opts": [
+      "Tỷ lệ chuyển đổi 4%, AOV = 500.000 VNĐ.",
+      "Tỷ lệ chuyển đổi 5%, AOV = 200.000 VNĐ.",
+      "Tỷ lệ chuyển đổi 2.5%, AOV = 500.000 VNĐ.",
+      "Tỷ lệ chuyển đổi 4%, AOV = 200.000 VNĐ."
+    ],
+    "ans": 0,
+    "ex": "CR = (1.000 / 25.000) × 100% = 4%; AOV = 500.000.000 / 1.000 = 500.000 VNĐ."
+  },
+  {
+    "id": "c6_10",
+    "c": 6,
+    "t": "Phân tích ROAS & Lợi nhuận",
+    "q": "Một shop chạy quảng cáo với chi phí 15.000.000 VNĐ thu về doanh thu 75.000.000 VNĐ. Chỉ số ROAS đạt bao nhiêu và khi đánh giá hiệu quả kinh doanh cần lưu ý điều gì?",
+    "opts": [
+      "ROAS = 5; ROAS cao đảm bảo chắc chắn shop có lãi 100%.",
+      "ROAS = 5; tuy nhiên ROAS cao chưa chắc có lãi nếu giá vốn hàng bán (COGS), chi phí vận hành và logistics chiếm tỷ trọng quá lớn.",
+      "ROAS = 0.2; shop đang bị lỗ nặng.",
+      "ROAS = 60; hiệu quả quảng cáo vượt trội."
+    ],
+    "ans": 1,
+    "ex": "ROAS = 75.000.000 / 15.000.000 = 5, nhưng lợi nhuận thực tế còn phụ thuộc giá vốn (COGS), vận chuyển và các chi phí vận hành khác."
+  },
+  {
+    "id": "c6_11",
+    "c": 6,
+    "t": "Tính chỉ số CAC",
+    "q": "Một doanh nghiệp chi 50.000.000 VNĐ cho quảng cáo Facebook/TikTok và 10.000.000 VNĐ chi phí nhân sự telesale trong tháng, mang về 1.200 khách hàng mới. Tính chi phí thu hút một khách hàng mới (CAC)?",
+    "opts": [
+      "41.666 VNĐ",
+      "50.000 VNĐ",
+      "60.000 VNĐ",
+      "500.000 VNĐ"
+    ],
+    "ans": 1,
+    "ex": "CAC = (50.000.000 + 10.000.000) / 1.200 = 50.000 VNĐ."
+  },
+  {
+    "id": "c6_12",
+    "c": 6,
+    "t": "Tính chỉ số CLV",
+    "q": "Khách hàng trung bình mua 300.000 VNĐ/đơn, mua 4 lần/năm và duy trì mua sắm trong 3 năm. Giá trị vòng đời khách hàng (CLV) là bao nhiêu?",
+    "opts": [
+      "1.200.000 VNĐ",
+      "3.600.000 VNĐ",
+      "900.000 VNĐ",
+      "4.500.000 VNĐ"
+    ],
+    "ans": 1,
+    "ex": "CLV = 300.000 × 4 × 3 = 3.600.000 VNĐ."
+  },
+  {
+    "id": "c6_13",
+    "c": 6,
+    "t": "Tính Conversion Rate",
+    "q": "Gian hàng Shopee đạt 40.000 lượt truy cập và tạo ra 1.600 đơn hàng thành công. Tỷ lệ chuyển đổi là bao nhiêu?",
+    "opts": [
+      "2.5%",
+      "4.0%",
+      "5.0%",
+      "0.4%"
+    ],
+    "ans": 1,
+    "ex": "CR = (1.600 / 40.000) × 100% = 4,0%."
+  },
+  {
+    "id": "c6_14",
+    "c": 6,
+    "t": "Tính AOV",
+    "q": "Gian hàng thu về tổng doanh thu 600.000.000 VNĐ từ 1.500 đơn hàng. Giá trị đơn hàng trung bình (AOV) là bao nhiêu?",
+    "opts": [
+      "300.000 VNĐ",
+      "400.000 VNĐ",
+      "500.000 VNĐ",
+      "250.000 VNĐ"
+    ],
+    "ans": 1,
+    "ex": "AOV = 600.000.000 / 1.500 = 400.000 VNĐ/đơn."
+  },
+  {
+    "id": "c6_15",
+    "c": 6,
+    "t": "Tính ROAS",
+    "q": "Doanh nghiệp chi 20.000.000 VNĐ chi phí quảng cáo và thu về 120.000.000 VNĐ doanh thu. Chỉ số ROAS đạt bao nhiêu?",
+    "opts": [
+      "0.16",
+      "5.0",
+      "6.0",
+      "12.0"
+    ],
+    "ans": 2,
+    "ex": "ROAS = 120.000.000 / 20.000.000 = 6,0."
+  },
+  {
+    "id": "c6_16",
+    "c": 6,
+    "t": "Phân tích ROAS & Lợi nhuận ròng",
+    "q": "Một shop chạy quảng cáo chi hết 25.000.000 VNĐ thu về doanh thu 100.000.000 VNĐ (ROAS = 4). Biết giá vốn hàng bán (COGS) chiếm 70% doanh thu, chi phí vận chuyển & đóng gói chiếm 10% doanh thu. Lợi nhuận ròng của chiến dịch này là bao nhiêu?",
+    "opts": [
+      "Lãi 20.000.000 VNĐ",
+      "Lãi 5.000.000 VNĐ",
+      "Lỗ 5.000.000 VNĐ",
+      "Hòa vốn (0 VNĐ)"
+    ],
+    "ans": 2,
+    "ex": "Tổng chi phí = 70 triệu (COGS) + 10 triệu (vận chuyển/đóng gói) + 25 triệu (quảng cáo) = 105 triệu; Doanh thu 100 triệu → Lỗ 5 triệu VNĐ."
+  },
+  {
+    "id": "c6_17",
+    "c": 6,
+    "t": "Tối ưu Conversion Rate",
+    "q": "Website đang có 50.000 lượt truy cập/tháng, tỷ lệ chuyển đổi hiện tại là 1%, giá trị đơn hàng trung bình (AOV) là 300.000 VNĐ. Nếu doanh nghiệp tối ưu giao diện giúp nâng tỷ lệ chuyển đổi lên 2%, doanh thu tháng tăng thêm bao nhiêu?",
+    "opts": [
+      "150.000.000 VNĐ",
+      "150.000.000 VNĐ",
+      "300.000.000 VNĐ",
+      "450.000.000 VNĐ"
+    ],
+    "ans": 0,
+    "ex": "Doanh thu cũ = 50.000 × 1% × 300.000 = 150 triệu; Doanh thu mới = 50.000 × 2% × 300.000 = 300 triệu → Tăng thêm 150 triệu VNĐ."
+  },
+  {
+    "id": "c6_18",
+    "c": 6,
+    "t": "Tỷ lệ CLV / CAC",
+    "q": "Một doanh nghiệp TMĐT duy trì sự phát triển bền vững về mặt tài chính khi chỉ số nào sau đây được đảm bảo?",
+    "opts": [
+      "CAC > CLV",
+      "CLV lớn hơn nhiều so với CAC (thông thường CLV >= 3 x CAC)",
+      "Tỷ lệ chuyển đổi luôn đạt 50%",
+      "Chi phí quảng cáo chiếm 90% doanh thu"
+    ],
+    "ans": 1,
+    "ex": "CLV cao hơn đáng kể so với CAC (thường kỳ vọng CLV ≥ 3 × CAC) giúp đảm bảo biên lợi nhuận sau chi phí thu hút khách hàng."
+  },
+  {
+    "id": "c6_19",
+    "c": 6,
+    "t": "Lập ngân sách Marketing",
+    "q": "Doanh nghiệp xác định chỉ số CAC = 40.000 VNĐ. Mục tiêu dự án trong Quý 1 là thu hút 2.500 khách hàng mới. Ngân sách Marketing & Bán hàng tối thiểu cần chuẩn bị là bao nhiêu?",
+    "opts": [
+      "50.000.000 VNĐ",
+      "100.000.000 VNĐ",
+      "200.000.000 VNĐ",
+      "120.000.000 VNĐ"
+    ],
+    "ans": 1,
+    "ex": "Ngân sách tối thiểu = 40.000 × 2.500 = 100.000.000 VNĐ."
+  },
+  {
+    "id": "c6_20",
+    "c": 6,
+    "t": "Chẩn đoán chuyển đổi",
+    "q": "Website bán hàng ghi nhận lượng Traffic rất cao nhưng Tỷ lệ chuyển đổi (Conversion Rate) cực kỳ thấp (dưới 0.5%). Trưởng nhóm dự án nên kiểm tra yếu tố nào trước tiên?",
+    "opts": [
+      "Tăng gấp đôi ngân sách quảng cáo",
+      "Trải nghiệm trang sản phẩm (tốc độ tải, mô tả giá/hình ảnh, nút đặt hàng) và độ phù hợp của tệp truy cập",
+      "Đổi nhà cung cấp kho vận",
+      "Thay đổi toàn bộ logo công ty"
+    ],
+    "ans": 1,
+    "ex": "Traffic cao nhưng CR thấp cần kiểm tra trang sản phẩm/đích (tốc độ, thông tin, giá, CTA) và mức độ khớp nhu cầu của tệp truy cập."
+  },
+  {
+    "id": "c6_21",
+    "c": 6,
+    "t": "Đo lường chuyển đổi & CAPI",
+    "q": "Khi chính sách quyền riêng tư và trình duyệt hạn chế cookie bên thứ ba làm dữ liệu Pixel bị thiếu hụt, giải pháp kỹ thuật nào giúp đo lường chuyển đổi chính xác hơn?",
+    "opts": [
+      "Tắt hoàn toàn việc đo lường chuyển đổi và chỉ đếm lượt thích bài viết",
+      "Kết hợp Pixel trình duyệt với Conversions API (CAPI — theo dõi phía máy chủ)",
+      "Chỉ chạy quảng cáo vào khung giờ ban đêm để tránh trình duyệt chặn cookie",
+      "Thay đổi tên miền website mỗi tuần một lần"
+    ],
+    "ans": 1,
+    "ex": "Kết hợp Pixel với Conversions API (CAPI) gửi sự kiện từ máy chủ giúp giảm thất thoát dữ liệu do chặn cookie/trình duyệt."
+  },
+  {
+    "id": "c6_22",
+    "c": 6,
+    "t": "Tối ưu CAC & LTV",
+    "q": "Nếu chi phí thu hút một khách hàng mới (CAC) đang cao hơn lợi nhuận gộp của đơn hàng đầu tiên, doanh nghiệp cần đánh giá và tối ưu theo hướng nào?",
+    "opts": [
+      "Dừng ngay toàn bộ hoạt động kinh doanh vì chắc chắn không thể có lãi",
+      "Đối chiếu CAC với Giá trị vòng đời khách hàng (LTV), đồng thời tối ưu tỷ lệ chuyển đổi (CR) và mua lại",
+      "Tăng giá bán gấp 3 lần ngay lập tức mà không thay đổi sản phẩm hay trải nghiệm",
+      "Bỏ qua chi phí quảng cáo khi tính lợi nhuận để báo cáo trông khả quan hơn"
+    ],
+    "ans": 1,
+    "ex": "Cần đánh giá tổng thể qua LTV/CAC, đồng thời cải thiện CR, AOV và tỷ lệ mua lại để thu hồi vốn và sinh lời bền vững."
+  },
+  {
+    "id": "c6_23",
+    "c": 6,
+    "t": "Ad Fatigue & CAC",
+    "q": "Sau 4 tuần, CAC Facebook tăng từ 60k lên 140k dù không đổi target. Nguyên nhân khả dĩ và hành động?",
+    "opts": [
+      "Mẫu quảng cáo bị nhàm — cần làm mới",
+      "SEO đang kém — cần viết thêm nhiều bài blog",
+      "Website bị sập — cần gọi đội kỹ thuật kiểm tra",
+      "Giá sản phẩm quá rẻ — nên tăng giá để lọc khách"
+    ],
+    "ans": 0,
+    "ex": "Giữ nguyên tệp target lâu khiến người dùng nhàm mẫu quảng cáo (ad fatigue), giảm hiệu quả và tăng CAC; cần làm mới creative."
+  },
+  {
+    "id": "c6_24",
+    "c": 6,
+    "t": "Phễu 5As",
+    "q": "KPI nào phù hợp nhất để đo giai đoạn 'Ask' trong phễu 5As?",
+    "opts": [
+      "Số tin nhắn hỏi tư vấn",
+      "Tỷ lệ khách mua lại sau 90 ngày",
+      "Doanh thu thuần theo từng tháng",
+      "Số lượt hiển thị quảng cáo mỗi ngày"
+    ],
+    "ans": 0,
+    "ex": "Giai đoạn Ask thể hiện việc khách hàng chủ động hỏi thông tin, đánh giá và tư vấn trước khi mua."
+  },
+  {
+    "id": "c6_25",
+    "c": 6,
+    "t": "Chiến lược từ khóa SEO",
+    "q": "Website mới ra mắt, độ uy tín tên miền thấp. Chiến lược từ khóa nào thực tế nhất?",
+    "opts": [
+      "Tập trung từ khóa dài ít cạnh tranh",
+      "Tạm không làm SEO, chờ tên miền đủ 1 năm tuổi",
+      "Cạnh tranh ngay từ khóa ngắn 'thời trang nữ'",
+      "Chỉ làm từ khóa tiếng Anh để ít đối thủ hơn"
+    ],
+    "ans": 0,
+    "ex": "Tên miền mới nên ưu tiên từ khóa dài (long-tail) ít cạnh tranh để dễ lên thứ hạng sớm và xây dựng uy tín dần."
+  },
+  {
+    "id": "c6_26",
+    "c": 6,
+    "t": "Rủi ro phụ thuộc Paid Traffic",
+    "q": "Shop có 95% traffic từ quảng cáo trả phí. Rủi ro chiến lược lớn nhất là gì?",
+    "opts": [
+      "Chi phí làm SEO tăng cao do cạnh tranh từ khóa",
+      "Shop sẽ có quá nhiều khách hàng mới cùng lúc",
+      "Khách hàng trung thành tăng nhanh hơn năng lực phục vụ",
+      "Cắt ngân sách là traffic gần như về 0"
+    ],
+    "ans": 3,
+    "ex": "Phụ thuộc gần như hoàn toàn vào quảng cáo trả phí khiến traffic và doanh số sụt giảm mạnh nếu ngừng chi hoặc gặp sự cố tài khoản."
+  },
+  {
+    "id": "c6_27",
+    "c": 6,
+    "t": "ROI trên chi phí quảng cáo",
+    "q": "Doanh nghiệp chi 20 triệu đồng chạy quảng cáo và thu về 80 triệu đồng doanh thu (giá vốn 40 triệu đồng). Tỷ suất hoàn vốn trên chi phí quảng cáo (ROI) là bao nhiêu?",
+    "opts": [
+      "100%",
+      "200%",
+      "300%",
+      "400%"
+    ],
+    "ans": 0,
+    "ex": "Lợi nhuận ròng = 80 - 40 - 20 = 20 triệu; ROI = (20 / 20) × 100% = 100%."
+  },
+  {
+    "id": "c6_28",
+    "c": 6,
+    "t": "Theo dõi doanh số quảng cáo",
+    "q": "Để đo chính xác doanh số từ Facebook Ads trên website, cần thiết lập gì?",
+    "opts": [
+      "Google Search Console cho website",
+      "Chỉ cần đếm lượt thích trang",
+      "Meta Pixel và Conversions API",
+      "Đăng ký mã số thuế cho shop online"
+    ],
+    "ans": 2,
+    "ex": "Kết hợp Meta Pixel và Conversions API giúp theo dõi sự kiện mua hàng và doanh số ổn định, chính xác hơn."
+  },
+  {
+    "id": "c6_29",
+    "c": 6,
+    "t": "Chẩn đoán CTR cao nhưng CR thấp",
+    "q": "Quảng cáo có CTR 3% (cao) nhưng tỷ lệ chuyển đổi trên trang chỉ 0,2%. Nơi cần chẩn đoán đầu tiên là?",
+    "opts": [
+      "Hình ảnh và tiêu đề mẫu quảng cáo",
+      "Trang đích sau khi khách click",
+      "Ngân sách quá thấp",
+      "Đối tượng nhắm mục tiêu quá rộng"
+    ],
+    "ans": 1,
+    "ex": "CTR cao nhưng CR thấp cho thấy quảng cáo thu hút được click nhưng trang đích/trải nghiệm sau click chưa chuyển đổi tốt."
+  },
+  {
+    "id": "c6_30",
+    "c": 6,
+    "t": "Chỉ số bề nổi",
+    "q": "Shop đạt 50.000 follower nhưng doanh số không tăng. Đánh giá đúng nhất?",
+    "opts": [
+      "Chiến dịch thành công vì lượng follower đã rất lớn",
+      "Nên ngừng toàn bộ hoạt động mạng xã hội ngay",
+      "Cần mua thêm follower để tăng độ phủ thương hiệu",
+      "Follower là chỉ số bề nổi; cần đo chuyển đổi"
+    ],
+    "ans": 3,
+    "ex": "Follower không tự động tạo ra đơn hàng; cần đo lường và tối ưu các chỉ số chuyển đổi, đơn hàng và doanh thu."
+  },
+  {
+    "id": "c6_31",
+    "c": 6,
+    "t": "Lookalike Audience",
+    "q": "Shop có danh sách 3.000 khách đã mua, muốn tìm khách mới tương tự. Giải pháp phù hợp?",
+    "opts": [
+      "Gửi tin nhắn hàng loạt cho các số điện thoại lạ",
+      "Tạo Lookalike Audience từ danh sách khách đã mua",
+      "Chạy quảng cáo chỉ theo vị trí địa lý của shop",
+      "Chạy quảng cáo lại đúng danh sách 3.000 khách đó"
+    ],
+    "ans": 1,
+    "ex": "Lookalike Audience dùng tệp khách hàng hiện có làm nguồn để tìm người dùng mới có đặc điểm tương đồng."
+  },
+  {
+    "id": "c6_32",
+    "c": 6,
+    "t": "Chuỗi email bỏ giỏ hàng",
+    "q": "Khách thêm giỏ rồi rời đi. Chuỗi email bỏ giỏ hàng hợp lý nhất?",
+    "opts": [
+      "Gửi liên tiếp 10 email nhắc nhở trong vòng 1 giờ",
+      "Gửi ngay mã giảm 50% trong email đầu tiên sau khi bỏ giỏ",
+      "1h nhắc giỏ → 24h giải đáp lo ngại → 72h ưu đãi nhỏ",
+      "Chờ 1 tháng sau mới gửi một email nhắc giỏ hàng"
+    ],
+    "ans": 2,
+    "ex": "Nhắc sớm sau 1h, giải đáp băn khoăn sau 24h và cân nhắc ưu đãi nhỏ sau 72h giúp thu hồi giỏ hàng hợp lý mà không giảm giá vội vàng."
+  },
+  {
+    "id": "c6_33",
+    "c": 6,
+    "t": "Rủi ro lạm dụng mã bỏ giỏ",
+    "q": "Shop luôn gửi mã giảm 30% ngay trong email bỏ giỏ đầu tiên. Hệ quả dài hạn đáng lo nhất?",
+    "opts": [
+      "Khách cố tình bỏ giỏ để chờ nhận mã",
+      "Website bị Google phạt",
+      "Khách không thể hoàn tất thanh toán online",
+      "Tỷ lệ mở email giảm về 0 sau vài tuần"
+    ],
+    "ans": 0,
+    "ex": "Tung ưu đãi lớn ngay lần đầu bỏ giỏ tạo thói quen khách chủ động bỏ giỏ để săn mã giảm giá, làm giảm biên lợi nhuận."
+  },
+  {
+    "id": "c6_34",
+    "c": 6,
+    "t": "Conversion Rate",
+    "q": "Chỉ số nào phản ánh trực tiếp hiệu quả chuyển đổi của một chiến dịch quảng cáo số trên trang đích?",
+    "opts": [
+      "CPM (Cost Per Mille)",
+      "Reach (Độ tiếp cận)",
+      "Conversion Rate (CR — Tỷ lệ chuyển đổi)",
+      "Impression (Lượt hiển thị)"
+    ],
+    "ans": 2,
+    "ex": "Conversion Rate đo tỷ lệ người truy cập hoàn thành hành động chuyển đổi mục tiêu."
+  },
+  {
+    "id": "c6_35",
+    "c": 6,
+    "t": "Nội dung theo phễu",
+    "q": "Trong phễu marketing, nội dung dạng hướng dẫn sử dụng chi tiết, so sánh giải pháp và giải đáp băn khoăn thường phù hợp nhất với giai đoạn nào?",
+    "opts": [
+      "Giai đoạn chỉ mới nhận biết tên gọi thương hiệu lần đầu",
+      "Giai đoạn cân nhắc, đánh giá và ra quyết định mua hàng",
+      "Giai đoạn thanh lý hàng tồn kho cuối mùa",
+      "Giai đoạn tuyển dụng nhân sự vận hành"
+    ],
+    "ans": 1,
+    "ex": "So sánh, hướng dẫn chi tiết và giải đáp thắc mắc phù hợp nhất khi khách hàng đang cân nhắc và đánh giá lựa chọn."
+  },
+  {
+    "id": "c6_36",
+    "c": 6,
+    "t": "Retargeting",
+    "q": "Bạn muốn tiếp cận lại người đã xem sản phẩm nhưng chưa mua trong 7 ngày. Nên dùng loại đối tượng nào trên Facebook Ads?",
+    "opts": [
+      "Đối tượng rộng theo độ tuổi 18–65",
+      "Lookalike 10% toàn quốc từ fanpage",
+      "Đối tượng sở thích chung 'mua sắm online'",
+      "Custom Audience từ Pixel (retargeting)"
+    ],
+    "ans": 3,
+    "ex": "Custom Audience từ dữ liệu Pixel cho phép lọc nhóm người dùng đã xem sản phẩm nhưng chưa mua trong 7 ngày để bám đuổi."
+  },
+  {
+    "id": "c6_37",
+    "c": 6,
+    "t": "Cấu trúc nội dung SEO",
+    "q": "Bài 'Cách chọn size giày chạy bộ' nên đặt ở vị trí nào trong chiến lược nội dung SEO?",
+    "opts": [
+      "Trang chính sách bảo mật và điều khoản sử dụng",
+      "Trang thanh toán để khách đọc trước khi trả tiền",
+      "Popup giảm giá",
+      "Blog thông tin, link nội bộ về danh mục"
+    ],
+    "ans": 3,
+    "ex": "Bài hướng dẫn chọn size phù hợp trên blog SEO và điều hướng nội bộ sang danh mục/sản phẩm giày chạy bộ."
+  },
+  {
+    "id": "c6_38",
+    "c": 6,
+    "t": "Content Calendar",
+    "q": "Content Calendar 2 tuần của shop nên ghi tối thiểu những thông tin nào?",
+    "opts": [
+      "Chỉ cần ngày đăng của từng bài viết",
+      "Doanh thu dự kiến mang lại từ từng bài",
+      "Mật khẩu của các tài khoản mạng xã hội",
+      "Ngày, kênh, chủ đề, người làm"
+    ],
+    "ans": 3,
+    "ex": "Content Calendar tối thiểu cần rõ ngày đăng, kênh, chủ đề/nội dung và người phụ trách thực hiện."
+  },
+  {
+    "id": "c6_39",
+    "c": 6,
+    "t": "Phối hợp kênh ngành mỹ phẩm",
+    "q": "Ngành hàng mỹ phẩm, khách cần đọc nhiều thông tin thành phần trước khi mua. Kết hợp kênh nào hợp lý nhất?",
+    "opts": [
+      "SEO/blog thành phần + video review KOC + retargeting",
+      "Chỉ chạy banner hiển thị trên các báo điện tử lớn",
+      "Chỉ in catalog giấy phát tại các trung tâm thương mại",
+      "Chỉ gửi SMS hàng loạt đến danh sách số điện thoại"
+    ],
+    "ans": 0,
+    "ex": "Kết hợp blog thành phần (SEO), review thực tế từ KOC và retargeting đáp ứng tốt nhu cầu tìm hiểu, kiểm chứng và nhắc mua."
+  },
+  {
+    "id": "c6_40",
+    "c": 6,
+    "t": "Email Win-back",
+    "q": "Email win-back nên gửi cho đối tượng nào?",
+    "opts": [
+      "Khách vừa mua hôm qua",
+      "Người chưa từng truy cập website hay fanpage",
+      "Người vừa đăng ký nhận tin cách đây 5 phút",
+      "Khách cũ lâu rồi không quay lại mua"
+    ],
+    "ans": 3,
+    "ex": "Email win-back nhắm đến khách hàng cũ đã ngưng mua sắm trong thời gian dài để kích hoạt quay lại."
+  },
+  {
+    "id": "c6_41",
+    "c": 6,
+    "t": "Tối ưu ngân sách Ad set",
+    "q": "Ad set A (phụ nữ 28–35) ROAS 4,8; ad set B (Gen Z) ROAS 1,3; ROAS tổng 2,1. Quyết định hợp lý nhất?",
+    "opts": [
+      "Dồn thêm ngân sách cho B để cải thiện kết quả",
+      "Tắt toàn bộ chiến dịch vì ROAS tổng đang thấp",
+      "Giữ nguyên phân bổ",
+      "Dồn dần ngân sách sang A, thử lại B"
+    ],
+    "ans": 3,
+    "ex": "Tăng dần ngân sách cho nhóm ROAS cao (A = 4,8) và thử nghiệm/tối ưu lại nhóm ROAS thấp (B = 1,3) giúp nâng hiệu quả tổng thể."
+  },
+  {
+    "id": "c6_42",
+    "c": 6,
+    "t": "ROAS hòa vốn",
+    "q": "Biên lợi nhuận gộp của sản phẩm là 30%. ROAS tối thiểu để quảng cáo không lỗ (chưa tính chi phí khác) là bao nhiêu?",
+    "opts": [
+      "Khoảng 1,0",
+      "Khoảng 1,3",
+      "Khoảng 0,3",
+      "Xấp xỉ 3,3"
+    ],
+    "ans": 3,
+    "ex": "ROAS hòa vốn ≈ 1 / 0,30 ≈ 3,33 (xấp xỉ 3,3)."
+  },
+  {
+    "id": "c6_43",
+    "c": 6,
+    "t": "Phân bổ ngân sách khởi đầu",
+    "q": "Startup có 10 triệu/tháng giai đoạn ra mắt, khách mục tiêu là nữ 22–30 trên TikTok. Phân bổ hợp lý nhất?",
+    "opts": [
+      "Dùng toàn bộ để in tờ rơi phát tại các trường đại học",
+      "Chia đều cho 10 kênh, mỗi kênh 1 triệu để thử nghiệm",
+      "Phần lớn cho TikTok, phần nhỏ test kênh khác",
+      "Dồn 100% ngân sách cho quảng cáo Google Display"
+    ],
+    "ans": 2,
+    "ex": "Tập trung phần lớn ngân sách vào kênh chủ lực (TikTok) và trích một phần nhỏ thử nghiệm kênh khác giúp tối ưu hiệu quả khi ngân sách còn hạn chế."
+  },
+  {
+    "id": "c6_44",
+    "c": 6,
+    "t": "Gắn thẻ UTM",
+    "q": "Link nào được gắn UTM đúng cho bài đăng của KOC tên Mai trên TikTok?",
+    "opts": [
+      "...#tiktok #koc #mai #he2026 #fashionfirst #sale",
+      "...?utm_source=tiktok&utm_medium=koc&utm_campaign=he26&utm_content=mai",
+      "...?utm_source=mai&utm_medium=mai&utm_campaign=mai&utm_content=mai",
+      "...?source=tiktok-tot&medium=koc-hay&campaign=he&content=mai"
+    ],
+    "ans": 1,
+    "ex": "Cấu trúc UTM chuẩn dùng đúng các tham số utm_source, utm_medium, utm_campaign, utm_content với giá trị phân định rõ ràng."
+  },
+  {
+    "id": "c6_45",
+    "c": 6,
+    "t": "Tính chỉ số CPM",
+    "q": "Quảng cáo: chi 5 triệu, 250.000 hiển thị, 5.000 click. CPM là bao nhiêu?",
+    "opts": [
+      "20.000đ",
+      "1.000đ",
+      "50.000đ",
+      "2.000đ"
+    ],
+    "ans": 0,
+    "ex": "CPM = (5.000.000 / 250.000) × 1.000 = 20.000đ."
+  },
+  {
+    "id": "c6_46",
+    "c": 6,
+    "t": "Đo lường doanh số KOC",
+    "q": "Khi làm việc với KOC, cách đo lường doanh số từng người hiệu quả nhất?",
+    "opts": [
+      "Cấp mã hoặc link affiliate riêng từng KOC",
+      "Đếm số lượt thích và bình luận bài đăng của KOC",
+      "Dựa vào cảm nhận của nhóm sau mỗi lần hợp tác",
+      "Hỏi khách 'bạn biết shop qua đâu' khi chốt đơn"
+    ],
+    "ans": 0,
+    "ex": "Mã giảm giá hoặc link affiliate riêng cho từng KOC giúp theo dõi click, đơn và doanh số từng người minh bạch."
+  },
+  {
+    "id": "c6_47",
+    "c": 6,
+    "t": "Creative video ngắn",
+    "q": "Theo checklist creative, 3 giây đầu của video quảng cáo TikTok nên có gì?",
+    "opts": [
+      "Màn hình đen vài giây để tạo cảm giác kịch tính",
+      "Logo và tên công ty xuất hiện trọn 3 giây",
+      "Thông tin pháp lý và giấy phép của doanh nghiệp",
+      "Hook gây chú ý: vấn đề hoặc kết quả bất ngờ"
+    ],
+    "ans": 3,
+    "ex": "3 giây đầu cần hook rõ ràng (vấn đề, tình huống hoặc kết quả nổi bật) để giữ chân người xem."
+  },
+  {
+    "id": "c6_48",
+    "c": 6,
+    "t": "Ngân sách Influencer cho startup",
+    "q": "Ngân sách influencer 5 triệu/tháng cho startup mới. Phương án hiệu quả nhất?",
+    "opts": [
+      "Mua follower để fanpage trông uy tín hơn với khách",
+      "Hợp tác nhiều micro KOC đúng ngách, có mã riêng",
+      "Tạm không làm influencer, dồn toàn bộ cho ads",
+      "Thuê 1 KOL triệu follower đăng một story giới thiệu"
+    ],
+    "ans": 1,
+    "ex": "Hợp tác nhiều micro KOC đúng ngách kèm mã/link riêng giúp tối ưu chi phí, tăng độ tin cậy và đo chuyển đổi rõ ràng."
+  },
+  {
+    "id": "c6_49",
+    "c": 6,
+    "t": "Tối ưu thẻ Title SEO",
+    "q": "Thẻ title nào tối ưu tốt nhất cho trang danh mục 'áo sơ mi linen nam'?",
+    "opts": [
+      "Chào mừng bạn đến với website của chúng tôi nhé",
+      "Trang chủ | Sản phẩm | Danh mục số 12 | Website",
+      "FashionFirst FashionFirst áo sơ mi áo sơ mi linen",
+      "Áo Sơ Mi Linen Nam – Thoáng Mát | FashionFirst"
+    ],
+    "ans": 3,
+    "ex": "Thẻ title có từ khóa chính, lợi ích người dùng và thương hiệu tự nhiên, không nhồi nhét từ khóa."
+  },
+  {
+    "id": "c6_50",
+    "c": 6,
+    "t": "Phân bổ ngân sách giai đoạn đầu",
+    "q": "Tuần đầu ra mắt, nhóm dồn 80% ngân sách 3 tháng vào một chiến dịch duy nhất. Nhận định đúng?",
+    "opts": [
+      "Bắt buộc theo quy định sàn đối với shop mới mở",
+      "Rủi ro vì chưa có dữ liệu để biết kênh hiệu quả",
+      "Không ảnh hưởng vì tổng ngân sách đã được phê duyệt",
+      "Tốt vì tạo được tiếng vang lớn nhất ngay từ ngày đầu"
+    ],
+    "ans": 1,
+    "ex": "Dồn phần lớn ngân sách dài hạn ngay tuần đầu khi chưa có dữ liệu kiểm chứng mang lại rủi ro lãng phí cao."
+  },
+  {
+    "id": "c7_01",
+    "c": 7,
+    "t": "Chiến lược khuyến mãi",
+    "q": "Việc liên tục tung mã giảm giá sâu quanh năm để kéo doanh số sẽ dẫn đến hệ quả chiến lược nào nguy hiểm nhất?",
+    "opts": [
+      "Khách hàng đánh giá cao hơn giá trị nguyên giá của thương hiệu",
+      "Làm xói mòn định vị thương hiệu và hình thành tâm lý khách hàng chỉ chờ giảm giá mới mua",
+      "Giúp biên lợi nhuận ròng tự động tăng lên theo thời gian",
+      "Loại bỏ hoàn toàn nhu cầu chăm sóc khách hàng sau bán"
+    ],
+    "ans": 1,
+    "ex": "Giảm giá sâu liên tục làm suy yếu định vị giá trị gốc, tạo tâm lý chờ sale và làm giảm biên lợi nhuận."
+  },
+  {
+    "id": "c7_02",
+    "c": 7,
+    "t": "Chiến lược kênh D2C",
+    "q": "Thương hiệu D2C cao cấp muốn kiểm soát trải nghiệm và dữ liệu khách, đã có cộng đồng sẵn. Chiến lược kênh phù hợp nhất?",
+    "opts": [
+      "Chỉ bán trên một sàn có tệp khách giá rẻ",
+      "Chỉ bán qua các nhóm chợ trên mạng xã hội",
+      "Chỉ bán qua đại lý",
+      "Website là trung tâm, sàn là kênh phụ"
+    ],
+    "ans": 3,
+    "ex": "Lấy website làm trung tâm giúp kiểm soát trải nghiệm và dữ liệu khách hàng, trong khi sàn hỗ trợ mở rộng độ phủ."
+  },
+  {
+    "id": "c7_03",
+    "c": 7,
+    "t": "Thiết kế A/B Test",
+    "q": "Nhóm test đồng thời đổi ảnh, giá và nút CTA giữa bản A và B; B thắng. Hạn chế lớn nhất?",
+    "opts": [
+      "Bản B chắc chắn tốt hơn ở mọi khía cạnh",
+      "Không biết yếu tố nào tạo ra khác biệt",
+      "Cần đổi thêm nhiều yếu tố ở vòng tiếp theo",
+      "Thử nghiệm hợp lệ, có thể nhân rộng ngay"
+    ],
+    "ans": 1,
+    "ex": "Thay đổi đồng thời nhiều biến số khiến không thể xác định chính xác yếu tố nào tạo ra sự khác biệt."
+  },
+  {
+    "id": "c7_04",
+    "c": 7,
+    "t": "CSKH & Xử lý thiếu hàng",
+    "q": "Trong ngày có đơn nhưng hàng đã hết do tồn kho hệ thống sai. Xử lý đúng chuẩn CSKH?",
+    "opts": [
+      "Tự đổi sang mẫu tương tự rồi gửi cho khách luôn",
+      "Báo ngay, xin lỗi, cho khách chọn đổi/hoàn",
+      "Im lặng chờ hàng về rồi giao bù sau vài ngày",
+      "Hủy đơn trên hệ thống mà không cần thông báo khách"
+    ],
+    "ans": 1,
+    "ex": "Cần thông báo sớm, xin lỗi chân thành và đưa ra phương án rõ ràng để khách lựa chọn (đổi mẫu/size, chờ hoặc hủy/hoàn)."
+  },
+  {
+    "id": "c7_05",
+    "c": 7,
+    "t": "Thu hồi giỏ hàng bỏ quên",
+    "q": "Tỷ lệ bỏ giỏ hàng (Cart Abandonment Rate) đạt 78% ở bước nhập thông tin thanh toán. Giải pháp tự động hóa nào giúp thu hồi đơn hàng hiệu quả nhất?",
+    "opts": [
+      "Chạy quảng cáo tăng nhận diện thương hiệu",
+      "Gửi chuỗi Email/Zalo nhắc nhở giỏ hàng tự động (Abandoned Cart Flow)",
+      "Thay đổi toàn bộ giao diện trang chủ",
+      "Xóa bỏ các phương thức thanh toán trực tuyến"
+    ],
+    "ans": 1,
+    "ex": "Chuỗi nhắc nhở tự động qua Email/Zalo nhắm đúng người đã có ý định mua nên giúp thu hồi giỏ hàng hiệu quả."
+  },
+  {
+    "id": "c7_06",
+    "c": 7,
+    "t": "Giả thuyết A/B Test",
+    "q": "Giả thuyết A/B test nào được viết đúng chuẩn?",
+    "opts": [
+      "Hiện phí ship sớm sẽ tăng checkout vì bớt bất ngờ",
+      "Website sẽ tốt hơn nếu áp dụng theo xu hướng thiết kế mới",
+      "Làm website đẹp hơn",
+      "Đổi nhiều thứ cùng lúc xem phiên bản nào hiệu quả hơn"
+    ],
+    "ans": 0,
+    "ex": "Giả thuyết chuẩn nêu rõ sự thay đổi, chỉ số kỳ vọng và lý do hành vi đi kèm."
+  },
+  {
+    "id": "c7_07",
+    "c": 7,
+    "t": "Độ chính xác tồn kho",
+    "q": "Kho đếm thực tế 1.940 sản phẩm, hệ thống ghi 2.000. Độ chính xác tồn kho và hành động đúng là gì?",
+    "opts": [
+      "97% — điều chỉnh hệ thống cho khớp rồi bỏ qua",
+      "103% — không cần xử lý vì sai số nhỏ",
+      "97% — kiểm kê vòng và tìm nguyên nhân lệch",
+      "60% — kiểm kê lại toàn bộ kho ngay hôm nay"
+    ],
+    "ans": 2,
+    "ex": "Độ chính xác tồn kho = (1.940 / 2.000) × 100% = 97%; cần kiểm kê vòng và tìm nguyên nhân gây lệch để khắc phục."
+  },
+  {
+    "id": "c7_08",
+    "c": 7,
+    "t": "Giảm tải CSKH",
+    "q": "Shop nhận nhiều câu hỏi lặp lại về phí ship, thời gian giao, đổi size. Giải pháp giảm tải CSKH bền vững nhất?",
+    "opts": [
+      "Đưa thông tin lên PDP/FAQ",
+      "Tuyển thêm 5 nhân viên trực chat theo ca",
+      "Tắt tính năng chat để khách gọi điện thoại",
+      "Chỉ trả lời tin nhắn một lần vào cuối ngày"
+    ],
+    "ans": 0,
+    "ex": "Công khai thông tin phí ship, giao hàng và size trên PDP/FAQ giúp khách tự tìm thấy câu trả lời nhanh chóng và giảm câu hỏi lặp lại."
+  },
+  {
+    "id": "c7_09",
+    "c": 7,
+    "t": "Pre-Launch Checklist",
+    "q": "Mục nào BẮT BUỘC kiểm tra trong Pre-Launch Checklist cho website tự xây?",
+    "opts": [
+      "Đặt đơn thật và nhận email/SMS xác nhận",
+      "Đăng đủ 100 bài viết lên fanpage",
+      "Đổi màu logo lần thứ ba cho nổi bật",
+      "Đăng ký bản quyền cho slogan thương hiệu"
+    ],
+    "ans": 0,
+    "ex": "Kiểm thử đặt đơn thực tế và xác nhận luồng thông báo/ghi nhận đơn là bước bắt buộc trước khi mở bán."
+  },
+  {
+    "id": "c7_10",
+    "c": 7,
+    "t": "Kiểm soát đóng gói & Khiếu nại",
+    "q": "Khiếu nại 'nhận thiếu hàng' tăng mạnh, shop không có bằng chứng phản hồi sàn. Cải tiến quy trình nào giải quyết gốc rễ?",
+    "opts": [
+      "Quét mã vạch khi lấy hàng, quay video đóng gói",
+      "Đổi sang đơn vị vận chuyển khác trong tháng tới",
+      "Tăng giá bán để bù phần tổn thất do khiếu nại",
+      "Hoàn tiền ngay cho mọi khiếu nại để giữ điểm shop"
+    ],
+    "ans": 0,
+    "ex": "Quét mã vạch kiểm soát đúng mặt hàng/số lượng và quay video đóng gói cung cấp bằng chứng khi khiếu nại."
+  },
+  {
+    "id": "c7_11",
+    "c": 7,
+    "t": "Giảm hoàn hàng do size",
+    "q": "Dữ liệu hoàn hàng: 60% lý do 'không vừa size', tập trung ở 3 mẫu quần jean. Hành động ưu tiên?",
+    "opts": [
+      "Tăng giá 3 mẫu đó để bù chi phí vận chuyển hai chiều",
+      "Siết chính sách đổi trả",
+      "Ngừng bán toàn bộ dòng quần jean trên mọi kênh",
+      "Đo lại form 3 mẫu, cập nhật bảng size"
+    ],
+    "ans": 3,
+    "ex": "Đo kiểm lại thông số thực tế của 3 mẫu và cập nhật bảng size giúp giảm tỷ lệ đổi/hoàn do không vừa size."
+  },
+  {
+    "id": "c7_12",
+    "c": 7,
+    "t": "Bố trí kho hàng ABC",
+    "q": "Kho nên đặt nhóm sản phẩm bán chạy nhất (nhóm A) ở đâu?",
+    "opts": [
+      "Khu vực chứa hàng hoàn trả",
+      "Tầng cao nhất ở cuối kho hàng",
+      "Trên xe tải chờ sẵn ngoài kho",
+      "Gần khu đóng gói, kệ dễ lấy"
+    ],
+    "ans": 3,
+    "ex": "Đặt nhóm A gần khu đóng gói và ở vị trí dễ lấy giúp rút ngắn quãng đường soạn hàng và tăng tốc độ xử lý đơn."
+  },
+  {
+    "id": "c7_13",
+    "c": 7,
+    "t": "Ý nghĩa thống kê A/B Test",
+    "q": "A/B test chạy 2 ngày, bản B có CR 2,4% so với A 1,9% với 150 lượt truy cập mỗi bản. Kết luận đúng?",
+    "opts": [
+      "Chọn bản B ngay vì tỷ lệ chuyển đổi đang cao hơn rõ rệt",
+      "Test thất bại, dừng CRO",
+      "Giữ bản A vì bản gốc luôn ổn định và đáng tin cậy hơn",
+      "Chưa đủ mẫu và thời gian để kết luận"
+    ],
+    "ans": 3,
+    "ex": "Cỡ mẫu 150 lượt/bản và thời gian 2 ngày còn quá ngắn để kết luận tin cậy trước biến động ngẫu nhiên."
+  },
+  {
+    "id": "c7_14",
+    "c": 7,
+    "t": "Ưu tiên định giá sản phẩm mới",
+    "q": "Khi đưa ra quyết định định giá cho sản phẩm mới trong bối cảnh thị trường cạnh tranh khốc liệt, yếu tố nào sau đây nên được ưu tiên xem xét đầu tiên?",
+    "opts": [
+      "Giá bán của đối thủ lớn nhất trên thị trường",
+      "Giá trị cảm nhận của khách hàng mục tiêu và chi phí cấu thành sản phẩm",
+      "Mức chiết khấu tối đa mà kênh phân phối yêu cầu",
+      "Xu hướng giảm giá ngắn hạn của các thương hiệu nhỏ"
+    ],
+    "ans": 1,
+    "ex": "Cần dựa vào giá trị cảm nhận của khách hàng mục tiêu và chi phí cấu thành sản phẩm làm nền tảng trước khi cân nhắc các yếu tố khác."
+  },
+  {
+    "id": "c7_15",
+    "c": 7,
+    "t": "Tồn kho hàng thời vụ",
+    "q": "Khi quản trị tồn kho cho mặt hàng có tính thời vụ cao, rủi ro lớn nhất nếu nhập hàng quá nhiều vượt nhu cầu là gì?",
+    "opts": [
+      "Tăng chi phí quảng cáo tìm kiếm khách hàng mới",
+      "Giảm thời gian giao hàng cho các đơn nội thành",
+      "Đọng vốn, tăng chi phí lưu kho và nguy cơ tồn hàng lỗi mốt/khó xả",
+      "Tăng tỷ lệ chuyển đổi tự nhiên trên website"
+    ],
+    "ans": 2,
+    "ex": "Nhập dư hàng thời vụ dễ gây chôn vốn, tốn phí lưu kho và khó bán hết sau mùa cao điểm."
+  },
+  {
+    "id": "c7_16",
+    "c": 7,
+    "t": "Phản hồi đánh giá tiêu cực",
+    "q": "Khách để lại đánh giá 1 sao: 'Áo phai màu sau lần giặt đầu'. Phản hồi công khai phù hợp nhất?",
+    "opts": [
+      "Ẩn đánh giá đi",
+      "Phản bác công khai rằng khách giặt sai hướng dẫn",
+      "Xin lỗi, đề xuất đổi mới, mời nhắn riêng xử lý",
+      "Không phản hồi, chờ đánh giá tốt khác đẩy xuống"
+    ],
+    "ans": 2,
+    "ex": "Phản hồi cầu thị, xin lỗi, đề xuất giải pháp khắc phục và mời nhắn riêng giúp xử lý sự cố và giữ hình ảnh gian hàng."
+  },
+  {
+    "id": "c7_17",
+    "c": 7,
+    "t": "Vòng quay & Số ngày tồn kho",
+    "q": "Giá vốn hàng bán năm 1,2 tỷ, tồn kho bình quân 200 triệu. Vòng quay tồn kho và số ngày tồn kho xấp xỉ?",
+    "opts": [
+      "6 vòng/năm, khoảng 6 ngày",
+      "6 vòng/năm, khoảng 61 ngày",
+      "12 vòng/năm, khoảng 30 ngày",
+      "0,17 vòng/năm, khoảng 2.190 ngày"
+    ],
+    "ans": 1,
+    "ex": "Vòng quay tồn kho = 1.200 / 200 = 6 vòng/năm; Số ngày tồn kho ≈ 365 / 6 ≈ 61 ngày."
+  },
+  {
+    "id": "c7_18",
+    "c": 7,
+    "t": "Diễn giải vòng quay tồn kho",
+    "q": "Vòng quay tồn kho của shop thời trang giảm từ 8 xuống 4 trong khi doanh thu không đổi. Diễn giải đúng?",
+    "opts": [
+      "Hiệu quả quản lý kho được cải thiện rõ rệt",
+      "Bán nhanh gấp đôi",
+      "Không có ý nghĩa vì doanh thu không thay đổi",
+      "Tồn kho bình quân đã tăng gấp đôi"
+    ],
+    "ans": 3,
+    "ex": "Khi giá vốn/doanh thu giữ nguyên mà vòng quay giảm một nửa (từ 8 xuống 4), lượng tồn kho bình quân nắm giữ đã tăng gấp đôi."
+  },
+  {
+    "id": "c7_19",
+    "c": 7,
+    "t": "Tỷ lệ hủy đơn trên sàn",
+    "q": "Shop có tỷ lệ hủy đơn trên sàn vượt ngưỡng, bị hạ điểm hiệu suất. Nguyên nhân cần kiểm tra trước tiên?",
+    "opts": [
+      "Logo shop chưa nổi bật",
+      "Tồn kho hệ thống lệch với thực tế",
+      "Thiếu bài đăng mới trên các kênh mạng xã hội của shop",
+      "Ảnh bìa và giao diện trang shop chưa đủ hấp dẫn"
+    ],
+    "ans": 1,
+    "ex": "Lệch tồn kho giữa hệ thống và thực tế dẫn đến nhận đơn nhưng hết hàng và phải hủy đơn là nguyên nhân phổ biến cần kiểm tra trước."
+  },
+  {
+    "id": "c7_20",
+    "c": 7,
+    "t": "Tốc độ phản hồi chat",
+    "q": "Thời gian phản hồi mục tiêu hợp lý cho kênh chat trên sàn trong giờ làm việc?",
+    "opts": [
+      "Trong vòng 3 ngày làm việc",
+      "Trong vòng vài phút",
+      "Trong vòng 1 tuần kể từ khi nhận",
+      "Không cần phản hồi nếu đã có FAQ"
+    ],
+    "ans": 1,
+    "ex": "Phản hồi nhanh trong vài phút trong giờ làm việc giúp giữ khách hàng đang có nhu cầu và đảm bảo chỉ số chăm sóc của sàn."
+  },
+  {
+    "id": "c7_21",
+    "c": 7,
+    "t": "Definition of Done (DoD)",
+    "q": "Definition of Done (DoD) cho bước 'Đóng gói' nên được viết thế nào?",
+    "opts": [
+      "Nhân viên báo đã làm xong trên nhóm chat",
+      "Đóng gói càng nhanh càng tốt để kịp giờ lấy hàng",
+      "Đúng SKU, có tem vận đơn và video đóng gói",
+      "Gói hàng đẹp, chắc chắn theo cảm nhận người đóng"
+    ],
+    "ans": 2,
+    "ex": "DoD cần tiêu chí kiểm chứng rõ ràng như đúng SKU, đúng vận đơn và có video đóng gói để đối soát."
+  },
+  {
+    "id": "c7_22",
+    "c": 7,
+    "t": "Chính sách đổi trả theo ngành hàng",
+    "q": "Một shop đồ lót muốn áp dụng 'đổi trả miễn phí 365 ngày' như Zappos. Phản biện hợp lý nhất?",
+    "opts": [
+      "Chỉ cần sao chép câu chữ chính sách của Zappos sang tiếng Việt",
+      "Không cho đổi trả trong mọi trường hợp vì là hàng nhạy cảm",
+      "Áp dụng ngay vì mô hình đã được Zappos chứng minh thành công",
+      "Cần xét đặc thù vệ sinh, biên lợi nhuận và khả năng tái bán"
+    ],
+    "ans": 3,
+    "ex": "Chính sách đổi trả cần phù hợp đặc thù vệ sinh, khả năng bán lại và biên lợi nhuận của từng ngành hàng."
+  },
+  {
+    "id": "c7_23",
+    "c": 7,
+    "t": "Công bố chính sách đổi trả",
+    "q": "Chính sách đổi trả nên công bố ở đâu để vừa tuân thủ vừa tăng chuyển đổi?",
+    "opts": [
+      "Đặt trong file PDF ở cuối footer, khách tự tải về đọc",
+      "Chỉ thông báo bằng lời khi khách gọi điện hỏi trực tiếp",
+      "Trang chính sách + tóm tắt trên PDP, checkout",
+      "Chỉ gửi khi có khiếu nại"
+    ],
+    "ans": 2,
+    "ex": "Có trang chính sách đầy đủ kết hợp tóm tắt rõ ràng trên PDP và checkout giúp minh bạch và giảm băn khoăn khi đặt hàng."
+  },
+  {
+    "id": "c7_24",
+    "c": 7,
+    "t": "Soft launch & Grand launch",
+    "q": "Soft launch phát hiện 30% đơn bị trễ do nhân sự đóng gói chưa quen. Quyết định đúng về grand launch?",
+    "opts": [
+      "Tăng gấp đôi ngân sách quảng cáo để bù đơn trễ",
+      "Hủy dự án vì quy trình vận hành không khả thi",
+      "Lùi grand launch, chuẩn hóa SOP rồi thử lại",
+      "Vẫn grand launch đúng hạn để giữ uy tín với khách"
+    ],
+    "ans": 2,
+    "ex": "Khi soft launch bộc lộ tỷ lệ trễ cao, cần lùi grand launch để chuẩn hóa SOP, đào tạo và kiểm thử lại trước khi mở rộng."
+  },
+  {
+    "id": "c7_25",
+    "c": 7,
+    "t": "Xử lý SKU nhóm C",
+    "q": "SKU nhóm C chiếm 50% số mã nhưng chỉ 5% doanh thu, chiếm nhiều diện tích. Hướng xử lý hợp lý?",
+    "opts": [
+      "Đặt nhóm C gần khu đóng gói để lấy hàng nhanh",
+      "Giảm tồn, nhập theo đơn, thanh lý mã chậm",
+      "Ưu tiên ngân sách quảng cáo cho nhóm C trước",
+      "Nhập thêm hàng để đủ màu, đủ size cho khách chọn"
+    ],
+    "ans": 1,
+    "ex": "Nhóm C ít đóng góp doanh thu nhưng tốn diện tích/vốn nên cần giảm tồn, thanh lý mã chậm và đặt hàng linh hoạt hơn."
+  },
+  {
+    "id": "c7_26",
+    "c": 7,
+    "t": "Hiệu suất giao hàng theo tuyến",
+    "q": "Tỷ lệ giao hàng thành công lần đầu thấp ở một tỉnh. Hành động vận hành hợp lý?",
+    "opts": [
+      "So sánh hiệu suất vận chuyển theo tuyến",
+      "Không cần làm gì vì nguyên nhân do khách",
+      "Ngừng bán cho khách ở tất cả các tỉnh xa",
+      "Tăng phí giao hàng cho mọi khách hàng"
+    ],
+    "ans": 0,
+    "ex": "Đối chiếu hiệu suất giữa các tuyến và đơn vị vận chuyển giúp xác định điểm nghẽn giao nhận tại địa phương đó."
+  },
+  {
+    "id": "c7_27",
+    "c": 7,
+    "t": "Reverse Logistics bước đầu",
+    "q": "Hàng hoàn về kho, bước đầu tiên trong quy trình Reverse Logistics là?",
+    "opts": [
+      "Thanh lý toàn bộ để tiết kiệm thời gian kiểm tra",
+      "Nhập lại kho để bán tiếp ngay trong ngày",
+      "Gửi trả lại cho khách kèm phiếu xin lỗi",
+      "Kiểm tra và phân loại tình trạng hàng"
+    ],
+    "ans": 3,
+    "ex": "Cần kiểm tra và phân loại tình trạng hàng hoàn trước để quyết định tái bán, đổi xử lý hay loại bỏ."
+  },
+  {
+    "id": "c7_28",
+    "c": 7,
+    "t": "Đánh đổi AOV và CR",
+    "q": "Thêm 'mua kèm giảm 10%' làm AOV tăng 15% nhưng CR giảm 12%. Đánh giá đúng nhất?",
+    "opts": [
+      "Chắc chắn thành công vì giá trị trung bình mỗi đơn hàng đã tăng 15%",
+      "Cần so sánh lợi nhuận trên mỗi lượt truy cập",
+      "Không cần đánh giá thêm vì hai chỉ số tăng giảm bù trừ cho nhau",
+      "Chắc chắn thất bại vì tỷ lệ chuyển đổi đã giảm 12% so với trước"
+    ],
+    "ans": 1,
+    "ex": "AOV tăng nhưng CR giảm cần đánh giá tác động thực lên lợi nhuận/doanh thu trên mỗi lượt truy cập để kết luận."
+  },
+  {
+    "id": "c7_29",
+    "c": 7,
+    "t": "Fulfillment giao nhanh",
+    "q": "Shop muốn tham gia giao hỏa tốc trên sàn nhưng không có kho. Mô hình fulfillment phù hợp?",
+    "opts": [
+      "Tự giao bằng xe máy của thành viên",
+      "Chỉ bán đặt trước",
+      "Gửi hàng vào kho của sàn",
+      "Dropship từ nhà cung cấp nước ngoài"
+    ],
+    "ans": 2,
+    "ex": "Gửi hàng vào kho của sàn giúp tận dụng hạ tầng lưu trữ và xử lý đơn gần người mua để đáp ứng dịch vụ giao nhanh."
+  },
+  {
+    "id": "c8_01",
+    "c": 8,
+    "t": "So sánh ROI theo kỳ hạn",
+    "q": "Dự án A: ROI 40% trong 12 tháng. Dự án B: ROI 25% trong 3 tháng. Nhận định đúng nhất?",
+    "opts": [
+      "A luôn tốt hơn vì có tỷ lệ ROI cao hơn",
+      "Cần quy đổi theo thời gian mới so được",
+      "Không thể so sánh hai dự án khác nhau",
+      "B luôn kém hơn vì ROI chỉ đạt 25%"
+    ],
+    "ans": 1,
+    "ex": "Cần quy đổi ROI về cùng khung thời gian chuẩn để so sánh công bằng tốc độ sinh lời của hai dự án."
+  },
+  {
+    "id": "c8_02",
+    "c": 8,
+    "t": "Tính ROI đơn giản",
+    "q": "Một dự án có tổng chi phí 600 triệu đồng và lợi ích tài chính dự kiến 780 triệu đồng trong cùng kỳ phân tích. ROI đơn giản tính bằng (lợi ích − chi phí)/ chi phí là bao nhiêu?",
+    "opts": [
+      "15%",
+      "23,1%",
+      "30%",
+      "130%"
+    ],
+    "ans": 2,
+    "ex": "ROI = ((780 - 600) / 600) × 100% = 30%."
+  },
+  {
+    "id": "c8_03",
+    "c": 8,
+    "t": "Tính ROI đầu tư",
+    "q": "Chi phí đầu tư 80 triệu, lợi nhuận thu về 110 triệu (đã trừ chi phí vận hành). ROI là bao nhiêu?",
+    "opts": [
+      "137,5%",
+      "27,3%",
+      "30%",
+      "37,5%"
+    ],
+    "ans": 3,
+    "ex": "Lợi nhuận ròng trên vốn đầu tư = 110 - 80 = 30 triệu; ROI = (30 / 80) × 100% = 37,5%."
+  },
+  {
+    "id": "c8_04",
+    "c": 8,
+    "t": "Chỉ số CPI (EVM)",
+    "q": "Một dự án có ngân sách thực tế (AC) là 120 triệu đồng, giá trị thu được (EV) là 100 triệu đồng. Chỉ số CPI (Cost Performance Index - Chỉ số hiệu quả chi phí) bằng bao nhiêu?",
+    "opts": [
+      "0,83",
+      "1,20",
+      "20,00",
+      "220,00"
+    ],
+    "ans": 0,
+    "ex": "CPI = EV / AC = 100 / 120 ≈ 0,83 (< 1), cho thấy dự án đang chi phí kém hiệu quả/vượt ngân sách tương đối."
+  },
+  {
+    "id": "c8_05",
+    "c": 8,
+    "t": "Đánh giá tiến độ & chi phí (EVM)",
+    "q": "Tại thời điểm báo cáo, PV = 150 triệu đồng, EV = 120 triệu đồng và AC = 130 triệu đồng. Kết luận nào chính xác nhất?",
+    "opts": [
+      "Dự án vượt tiến độ và dưới ngân sách",
+      "Dự án chậm tiến độ và chi phí kém hiệu quả",
+      "Dự án đúng tiến độ và đúng ngân sách",
+      "Không thể tính bất kỳ chỉ số nào"
+    ],
+    "ans": 1,
+    "ex": "EV (120) < PV (150) → chậm tiến độ; EV (120) < AC (130) → chi phí kém hiệu quả/vượt ngân sách."
+  },
+  {
+    "id": "c8_06",
+    "c": 8,
+    "t": "Stress-test ngân sách",
+    "q": "Hội đồng hỏi: 'Nếu cắt ngân sách quảng cáo 50%, dự án còn sống không?'. Cách trả lời tốt nhất?",
+    "opts": [
+      "Khéo léo chuyển sang trình bày chủ đề khác",
+      "'Chúng em chưa tính đến tình huống đó ạ'",
+      "'Chắc chắn dự án vẫn phát triển tốt ạ'",
+      "Trả lời bằng CAC và kịch bản đã tính"
+    ],
+    "ans": 3,
+    "ex": "Trả lời dựa trên số liệu CAC, đơn hàng, dòng tiền và kịch bản nhạy cảm đã tính toán thể hiện sự chuẩn bị và tư duy quản trị."
+  },
+  {
+    "id": "c8_07",
+    "c": 8,
+    "t": "Tính minh bạch báo cáo",
+    "q": "Báo cáo cuối kỳ có phần 'Kết quả' chỉ ghi số liệu đẹp, bỏ các KPI không đạt. Đánh giá đúng?",
+    "opts": [
+      "Đúng chuẩn vì báo cáo chuyên nghiệp chỉ nêu thành tựu",
+      "Thiếu trung thực và mất cơ hội rút bài học",
+      "Không ảnh hưởng gì nếu các số liệu đưa ra là số thật",
+      "Hợp lý để gây ấn tượng"
+    ],
+    "ans": 1,
+    "ex": "Báo cáo cần minh bạch cả chỉ số đạt và chưa đạt để đánh giá đúng thực tế và rút ra bài học cải tiến."
+  },
+  {
+    "id": "c8_08",
+    "c": 8,
+    "t": "Khơi thông điểm nghẽn phê duyệt",
+    "q": "Timeline Analysis cho thấy mỗi lần chờ duyệt nội dung mất 3–4 ngày. Đây là loại vấn đề gì và cách xử lý?",
+    "opts": [
+      "Nghẽn khâu duyệt — đặt hạn duyệt",
+      "Thiếu sản phẩm — nhập thêm hàng mới",
+      "Lỗi kỹ thuật — chuyển sang nền tảng khác",
+      "Thiếu ngân sách — xin cấp thêm kinh phí"
+    ],
+    "ans": 0,
+    "ex": "Chờ duyệt kéo dài là điểm nghẽn quy trình phê duyệt; đặt SLA/hạn duyệt rõ ràng giúp đẩy nhanh tiến độ."
+  },
+  {
+    "id": "c8_09",
+    "c": 8,
+    "t": "Phân tích đa kịch bản ROI",
+    "q": "Phân tích ROI 3 kịch bản (bi quan – cơ sở – lạc quan) giúp ích gì cho báo cáo?",
+    "opts": [
+      "Thể hiện độ nhạy của kết quả với giả định",
+      "Thay thế cho số liệu thực tế còn thiếu của dự án",
+      "Làm báo cáo dài hơn",
+      "Giúp chọn kịch bản đẹp nhất để đưa vào báo cáo"
+    ],
+    "ans": 0,
+    "ex": "3 kịch bản giúp thấy độ nhạy và biên độ rủi ro của ROI khi các giả định đầu vào thay đổi."
+  },
+  {
+    "id": "c8_10",
+    "c": 8,
+    "t": "Tính hệ thống vs May mắn",
+    "q": "Hai nhóm cùng đạt doanh thu như nhau. Nhóm A có quy trình, SOP, dữ liệu rõ; nhóm B dựa vào một đơn sỉ lớn may mắn. Theo rubric dự án, nhận định đúng?",
+    "opts": [
+      "A cao hơn vì kết quả có thể lặp lại",
+      "Không thể đánh giá vì hai nhóm kinh doanh khác ngành",
+      "B được điểm cao hơn vì chốt được đơn sỉ giá trị lớn",
+      "Bằng điểm nhau vì doanh thu đạt được là như nhau"
+    ],
+    "ans": 0,
+    "ex": "Quy trình, SOP và dữ liệu giúp kết quả có tính hệ thống và lặp lại được, bền vững hơn kết quả đơn lẻ mang tính may mắn."
+  },
+  {
+    "id": "c8_11",
+    "c": 8,
+    "t": "NPS và Tỷ lệ mua lại",
+    "q": "NPS +35 nhưng tỷ lệ mua lại chỉ 8%. Diễn giải hợp lý nhất?",
+    "opts": [
+      "Khách thực chất không hài lòng với trải nghiệm",
+      "Hài lòng nhưng thiếu lý do để quay lại",
+      "Kết quả khảo sát NPS chắc chắn bị sai lệch",
+      "Chất lượng sản phẩm kém nên khách không quay lại"
+    ],
+    "ans": 1,
+    "ex": "NPS dương cho thấy sự hài lòng bước đầu, nhưng mua lại thấp có thể do chu kỳ mua dài hoặc thiếu cơ chế thúc đẩy tái mua."
+  },
+  {
+    "id": "c8_12",
+    "c": 8,
+    "t": "Xây dựng Roadmap giai đoạn sau",
+    "q": "Roadmap Giai đoạn 2 nên được xây dựng dựa trên điều gì?",
+    "opts": [
+      "Bài học Retrospective và KPI thực tế",
+      "Sao chép kế hoạch tăng trưởng của đối thủ dẫn đầu",
+      "Ý tưởng mới của trưởng nhóm cho giai đoạn tới",
+      "Giữ nguyên kế hoạch giai đoạn 1 vì đã được duyệt"
+    ],
+    "ans": 0,
+    "ex": "Lộ trình giai đoạn tiếp theo cần dựa vào kết quả KPI thực tế và bài học từ buổi Retrospective."
+  },
+  {
+    "id": "c8_13",
+    "c": 8,
+    "t": "Traffic vượt kế hoạch nhưng CR thấp",
+    "q": "KPI 'traffic website' đạt 140% nhưng CR chỉ đạt 50% kế hoạch. Giả thuyết đầu tiên cần kiểm chứng?",
+    "opts": [
+      "Traffic kém chất lượng hoặc trang đích lệch",
+      "Thiếu nhân sự kế toán để đối soát doanh thu",
+      "Kho hết hàng ở các mã sản phẩm đang chạy ads",
+      "Đơn vị vận chuyển giao hàng chậm hơn cam kết"
+    ],
+    "ans": 0,
+    "ex": "Traffic cao nhưng CR thấp thường do tệp người truy cập chưa khớp nhu cầu hoặc trang đích chưa đáp ứng kỳ vọng từ nguồn kéo về."
+  },
+  {
+    "id": "c8_14",
+    "c": 8,
+    "t": "Chu trình PDCA — Check",
+    "q": "Trong chu trình cải tiến liên tục PDCA, bước 'Check' (Kiểm tra) tập trung vào hoạt động nào?",
+    "opts": [
+      "Lập kế hoạch mục tiêu và phân bổ nguồn lực ban đầu",
+      "Triển khai thử nghiệm giải pháp trên quy mô nhỏ",
+      "Đo lường, đối chiếu kết quả thực tế với mục tiêu và chỉ tiêu đã đặt ra",
+      "Chuẩn hóa quy trình và nhân rộng khi giải pháp đã hiệu quả"
+    ],
+    "ans": 2,
+    "ex": "Bước Check đo lường và đối chiếu kết quả thực tế với mục tiêu đã đặt ra để đánh giá mức độ hiệu quả."
+  },
+  {
+    "id": "c8_15",
+    "c": 8,
+    "t": "Project Retrospective",
+    "q": "Trong buổi đánh giá tổng kết dự án (Project Retrospective), trọng tâm thảo luận hiệu quả nhất là gì?",
+    "opts": [
+      "Tìm người chịu trách nhiệm để quy kết lỗi cá nhân",
+      "Kéo dài thời gian tranh luận về các chi tiết vụn vặt không đổi được",
+      "Phân tích nguyên nhân gốc rễ của điểm làm tốt và điểm chưa đạt để rút hành động cải tiến cho kỳ sau",
+      "Chỉ đọc lại danh sách đầu việc đã hoàn thành"
+    ],
+    "ans": 2,
+    "ex": "Retrospective tập trung phân tích nguyên nhân gốc của điểm tốt/chưa tốt và thống nhất hành động cải tiến cho kỳ tiếp theo."
+  },
+  {
+    "id": "c8_16",
+    "c": 8,
+    "t": "Doanh thu tăng nhưng biên lợi nhuận gộp giảm",
+    "q": "Doanh thu đạt 105% kế hoạch nhưng biên lợi nhuận gộp giảm từ 38% xuống 24%. Kết luận đánh giá đúng nhất?",
+    "opts": [
+      "Chỉ cần nhìn doanh thu là đủ để kết luận",
+      "Dự án thành công hoàn toàn vì vượt kế hoạch",
+      "Doanh thu tăng nhờ giảm giá, hiệu quả giảm",
+      "Biên giảm không ảnh hưởng đến lợi nhuận cuối"
+    ],
+    "ans": 2,
+    "ex": "Biên lợi nhuận gộp giảm mạnh cho thấy doanh thu tăng có thể đi kèm giảm giá hoặc tăng chi phí vốn, làm chất lượng lợi nhuận kém hơn."
+  },
+  {
+    "id": "c8_17",
+    "c": 8,
+    "t": "Phân bổ thời gian Demo",
+    "q": "Nhóm có 15 phút thuyết trình. Phân bổ hợp lý nhất cho phần Demo sản phẩm thực tế?",
+    "opts": [
+      "Khoảng 3–4 phút, có kịch bản và dự phòng",
+      "Khoảng 30 giây, chỉ chiếu vài ảnh chụp màn hình",
+      "Không cần demo vì báo cáo đã có đủ hình ảnh minh họa",
+      "Khoảng 10 phút, các thành viên thao tác tự do"
+    ],
+    "ans": 0,
+    "ex": "Dành khoảng 3–4 phút với kịch bản rõ ràng và phương án dự phòng giúp demo đủ trực quan mà không lấn át toàn bộ thời lượng trình bày."
+  },
+  {
+    "id": "c8_18",
+    "c": 8,
+    "t": "Đánh giá chi phí vượt kế hoạch đi kèm doanh thu vượt",
+    "q": "Chi phí thực tế vượt kế hoạch 25%, chủ yếu ở hạng mục quảng cáo, nhưng doanh thu cũng vượt 30%. Cách đánh giá đúng?",
+    "opts": [
+      "Không cần phân tích thêm",
+      "Đánh giá thành công vì doanh thu vượt kế hoạch nhiều hơn chi phí",
+      "Đánh giá thất bại vì chi phí vượt 25% so với ngân sách được duyệt",
+      "Xét CAC và lợi nhuận trên mỗi đồng ads"
+    ],
+    "ans": 3,
+    "ex": "Cần đánh giá qua CAC và lợi nhuận ròng trên chi phí quảng cáo để xác định phần doanh thu tăng thêm có thực sự sinh lời hay không."
+  },
+  {
+    "id": "c8_19",
+    "c": 8,
+    "t": "Thử nghiệm quy mô nhỏ (Pilot) trong PDCA",
+    "q": "Vì sao PDCA đặt bước 'Do' ở quy mô nhỏ (pilot) thay vì áp dụng ngay toàn bộ?",
+    "opts": [
+      "Vì quy định pháp luật bắt buộc phải thử nghiệm",
+      "Để sai thì chi phí sửa nhỏ",
+      "Vì nhóm không đủ nhân sự triển khai toàn bộ",
+      "Vì bước này không cần đo lường kết quả"
+    ],
+    "ans": 1,
+    "ex": "Thử nghiệm ở quy mô nhỏ giúp kiểm chứng giải pháp trong thực tế với chi phí sửa chữa và mức độ ảnh hưởng thấp nếu có sai sót."
+  },
+  {
+    "id": "c8_20",
+    "c": 8,
+    "t": "Nguyên nhân gốc & 5 Whys",
+    "q": "Một nhóm dừng 5 Whys ở câu trả lời 'Do nhân viên bất cẩn'. Vì sao đây thường chưa phải nguyên nhân gốc?",
+    "opts": [
+      "Vì nhân viên luôn đúng, lỗi chỉ đến từ khách hàng",
+      "Vì đã hỏi đủ 5 lần 'tại sao' theo đúng quy tắc",
+      "Vì 5 Whys chỉ áp dụng cho lỗi máy móc, thiết bị",
+      "Chưa chỉ ra lỗ hổng của quy trình"
+    ],
+    "ans": 3,
+    "ex": "Lỗi con người thường là triệu chứng; cần đào sâu tiếp để tìm lỗ hổng ở quy trình, SOP, công cụ hoặc cơ chế kiểm soát."
+  },
+  {
+    "id": "c8_21",
+    "c": 8,
+    "t": "Phân bổ teamwork",
+    "q": "Đánh giá teamwork cho thấy 2/5 thành viên đóng góp 75% khối lượng. Kiến nghị cho giai đoạn 2 hợp lý nhất?",
+    "opts": [
+      "Giao toàn bộ công việc cho 2 thành viên tích cực để chắc chắn",
+      "Phân công lại theo RACI, theo dõi hằng tuần",
+      "Giữ nguyên cách phân công vì kết quả dự án vẫn đạt mục tiêu",
+      "Loại 3 thành viên còn lại"
+    ],
+    "ans": 1,
+    "ex": "Chuẩn hóa lại trách nhiệm qua RACI và theo dõi định kỳ hằng tuần giúp cân bằng khối lượng và nâng cao tính phối hợp."
+  },
+  {
+    "id": "c8_22",
+    "c": 8,
+    "t": "Ngưỡng freeship & AOV",
+    "q": "AOV giảm từ 320k xuống 260k sau khi chạy voucher freeship không điều kiện. Điều chỉnh hợp lý?",
+    "opts": [
+      "Tăng giá tất cả sản phẩm thêm 30% để bù phí",
+      "Bỏ hoàn toàn freeship để giữ biên lợi nhuận",
+      "Giữ nguyên chương trình",
+      "Đặt ngưỡng freeship từ khoảng 299k"
+    ],
+    "ans": 3,
+    "ex": "Đặt ngưỡng đơn tối thiểu (như ~299k) khuyến khích khách gộp thêm sản phẩm để kéo AOV trở lại mức cân đối hơn."
+  },
+  {
+    "id": "c8_23",
+    "c": 8,
+    "t": "Điều phối CPI & SPI",
+    "q": "Dự án có CPI = 1,2 nhưng SPI = 0,7. Hành động quản lý hợp lý nhất?",
+    "opts": [
+      "Dùng ngân sách dư tăng tốc việc trên đường găng",
+      "Dừng dự án ngay vì tiến độ chậm quá nhiều",
+      "Cắt thêm ngân sách vì dự án đang tiết kiệm chi phí",
+      "Không làm gì vì chỉ số chi phí đang rất tốt"
+    ],
+    "ans": 0,
+    "ex": "CPI > 1 cho thấy dư địa chi phí tương đối, trong khi SPI < 1 cho thấy tiến độ chậm; có thể dùng phần dư ngân sách tăng tốc đường găng."
+  },
+  {
+    "id": "c8_24",
+    "c": 8,
+    "t": "Executive Summary",
+    "q": "Câu nào phù hợp nhất cho Executive Summary?",
+    "opts": [
+      "Thương mại điện tử là xu hướng tất yếu của thời đại số trong những năm tới",
+      "Nhóm chúng em đã rất cố gắng và học được rất nhiều điều bổ ích qua dự án",
+      "Dưới đây là toàn bộ quá trình làm việc của nhóm từ tuần 1 đến tuần 8",
+      "Sau 8 tuần đạt 312 đơn (104% KH), ROI 37,8%; đề xuất mở TikTok Shop"
+    ],
+    "ans": 3,
+    "ex": "Executive Summary cần tóm tắt ngắn gọn kết quả chính, mức độ hoàn thành mục tiêu, hiệu quả tài chính và đề xuất tiếp theo."
+  },
+  {
+    "id": "c8_25",
+    "c": 8,
+    "t": "Chu trình PDCA — Act",
+    "q": "Nhóm thử đóng gói theo mẫu hộp mới tại 50 đơn và đo tỷ lệ hư hỏng giảm 70%. Bước PDCA tiếp theo là gì?",
+    "opts": [
+      "Plan — lập lại kế hoạch cải tiến từ đầu",
+      "Dừng lại, không làm gì",
+      "Act — đưa mẫu hộp mới vào SOP",
+      "Do — thử thêm 50 đơn nữa với mẫu hộp cũ"
+    ],
+    "ans": 2,
+    "ex": "Khi thử nghiệm (Do) và kiểm chứng kết quả (Check) đạt hiệu quả, bước Act sẽ chuẩn hóa giải pháp vào SOP."
+  },
+  {
+    "id": "c8_26",
+    "c": 8,
+    "t": "Biểu đồ xương cá (Fishbone)",
+    "q": "Vấn đề 'giao hàng trễ'. Nguyên nhân 'đơn vị vận chuyển lấy hàng muộn vào chiều thứ Bảy' nên xếp vào nhánh Fishbone nào?",
+    "opts": [
+      "Quy trình (Method)",
+      "Con người nội bộ (Man)",
+      "Đo lường (Measurement)",
+      "Vật liệu"
+    ],
+    "ans": 0,
+    "ex": "Lịch lấy hàng và quy trình phối hợp vận chuyển thuộc nhánh Quy trình (Method)."
+  },
+  {
+    "id": "c8_27",
+    "c": 8,
+    "t": "Ước lượng PERT cho tác vụ mới",
+    "q": "Vì sao PERT phù hợp cho các công việc mới như 'lần đầu tích hợp API vận chuyển'?",
+    "opts": [
+      "Vì PERT không cần chuyên gia tham gia đánh giá",
+      "Tính đến sự bất định qua ba kịch bản ước lượng",
+      "Vì PERT chỉ dùng một con số ước lượng duy nhất",
+      "Vì PERT luôn cho kết quả ước lượng ngắn nhất"
+    ],
+    "ans": 1,
+    "ex": "PERT ước lượng qua 3 kịch bản (lạc quan, khả dĩ nhất, bi quan), phù hợp với các công việc mới có mức độ bất định cao."
+  }
 ];
-    
 
-        let correctScore = 0;
-        let wrongScore = 0;
-        const answeredQuestions = new Set();
+    const Store = {
+      get() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); }
+        catch { return {}; }
+      },
+      set(val) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(val)); }
+        catch {}
+      },
+      clear() {
+        try { localStorage.removeItem(STORE_KEY); }
+        catch {}
+      }
+    };
 
-        function renderQuiz() {
-            const container = document.getElementById('quiz-container');
-            const escape = (text) => text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
 
-            container.innerHTML = QUESTIONS.map((q, qIdx) => `
-                <div class="bg-white rounded-[2rem] p-8 shadow-xl border border-gray-100 transition-all hover:border-blue-200">
-                    <div class="flex gap-5 mb-8">
-                        <span class="flex-shrink-0 w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center font-black text-xl italic shadow-lg transform -rotate-6">
-                            ${qIdx + 1}
-                        </span>
-                        <h4 class="text-xl font-bold text-gray-800 pt-1 leading-snug">${escape(q.q)}</h4>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:pl-16">
-                        ${q.options.map((opt, optIdx) => `
-                            <button 
-                                id="btn-${qIdx}-${optIdx}" 
-                                onclick="checkAnswer(${qIdx}, ${optIdx})"
-                                class="quiz-option group p-5 rounded-2xl bg-slate-50 border-2 border-transparent text-left flex items-center gap-4 w-full"
-                            >
-                                <span class="opt-letter w-10 h-10 flex-shrink-0 rounded-xl bg-white border-2 border-gray-100 flex items-center justify-center font-bold text-gray-400 group-hover:border-blue-300 transition-colors shadow-sm">
-                                    ${String.fromCharCode(65 + optIdx)}
-                                </span>
-                                <span class="option-text text-[15px] font-semibold text-gray-600 group-hover:text-blue-700">${escape(opt)}</span>
-                            </button>
-                        `).join('')}
-                    </div>
-                    <div id="feedback-${qIdx}" class="mt-6 ml-16 hidden font-bold text-sm italic"></div>
-                </div>
-            `).join('');
+    function allocate(groups, n) {
+      const total = groups.reduce((s, g) => s + g.length, 0);
+      if (total <= n) return groups.map(g => g.length);
+      let counts = groups.map(() => 0);
+      let remaining = n;
+      if (n >= groups.length) {
+        counts = groups.map(g => Math.min(1, g.length));
+        remaining = n - counts.reduce((a, b) => a + b, 0);
+      }
+      while (remaining > 0) {
+        let best = -1, bestDef = -Infinity;
+        groups.forEach((g, i) => {
+          if (counts[i] < g.length) {
+            const def = (g.length * n) / total - counts[i];
+            if (def > bestDef) { bestDef = def; best = i; }
+          }
+        });
+        if (best < 0) break;
+        counts[best]++;
+        remaining--;
+      }
+      return counts;
+    }
+
+    function pickFromPool(pool, n) {
+      if (n <= 0 || !pool.length) return [];
+      const target = Math.min(n, pool.length);
+      const hist = Store.get();
+      const pri = (q) => {
+        const h = hist[q.id];
+        return !h ? 0 : (h.r === 0 ? 1 : 2);
+      };
+      const map = new Map();
+      pool.forEach(q => {
+        if (!map.has(q.t)) map.set(q.t, []);
+        map.get(q.t).push(q);
+      });
+      const groups = Array.from(map.values()).map(g =>
+        shuffle(g).sort((a, b) => pri(a) - pri(b))
+      );
+      const counts = allocate(groups, target);
+      const picked = [];
+      groups.forEach((g, i) => picked.push(...g.slice(0, counts[i])));
+      return shuffle(picked);
+    }
+
+    function pickSession(pool, n, byChapter) {
+      if (!byChapter) return pickFromPool(pool, pool.length);
+      const totalTarget = Math.min(n, pool.length);
+      const chapMap = new Map();
+      pool.forEach(q => {
+        if (!chapMap.has(q.c)) chapMap.set(q.c, []);
+        chapMap.get(q.c).push(q);
+      });
+      const chapEntries = Array.from(chapMap.entries());
+      const chapQuotas = allocate(chapEntries.map(([, qs]) => qs), totalTarget);
+      const picked = [];
+      chapEntries.forEach(([, qs], idx) => {
+        picked.push(...pickFromPool(qs, chapQuotas[idx]));
+      });
+      return shuffle(picked);
+    }
+
+    let state = {
+      view: 'home',
+      mode: null,
+      title: '',
+      items: [],
+      idx: 0,
+      answers: {}
+    };
+
+    const app = document.getElementById('app');
+
+    function startSession(mode) {
+      if (mode === 'all') {
+        const n = Math.min(ALL_SESSION, QUESTIONS.length);
+        const list = pickSession(QUESTIONS, n, true);
+        state = {
+          view: 'quiz',
+          mode: 'all',
+          title: `Ôn tập tổng hợp (${list.length} câu • đủ các chương)`,
+          items: list,
+          idx: 0,
+          answers: {}
+        };
+      } else if (mode === 'wrong') {
+        const hist = Store.get();
+        const wrongPool = QUESTIONS.filter(q => hist[q.id]?.r === 0);
+        const list = shuffle(wrongPool);
+        state = {
+          view: 'quiz',
+          mode: 'wrong',
+          title: `Ôn tập câu từng làm sai (${list.length} câu)`,
+          items: list,
+          idx: 0,
+          answers: {}
+        };
+      } else {
+        const ch = Number(mode);
+        const pool = QUESTIONS.filter(q => q.c === ch);
+        const list = pickSession(pool, pool.length, false);
+        state = {
+          view: 'quiz',
+          mode: ch,
+          title: `Chương ${ch}: ${CHAPTERS[ch]?.name || ''} (${list.length} câu)`,
+          items: list,
+          idx: 0,
+          answers: {}
+        };
+      }
+      render();
+    }
+
+    function selectAnswer(optIdx) {
+      const q = state.items[state.idx];
+      if (!q || state.answers[q.id] !== undefined) return;
+      state.answers[q.id] = optIdx;
+
+      const hist = Store.get();
+      const prev = hist[q.id] || { ok: 0, tries: 0, r: 0 };
+      const isOk = optIdx === q.ans;
+      hist[q.id] = {
+        ok: prev.ok + (isOk ? 1 : 0),
+        tries: prev.tries + 1,
+        r: isOk ? 1 : 0
+      };
+      Store.set(hist);
+      render();
+    }
+
+    function renderHome() {
+      const hist = Store.get();
+      const answeredIds = Object.keys(hist).filter(id => hist[id].tries > 0);
+      const correctIds = Object.keys(hist).filter(id => hist[id].r === 1);
+      const wrongCount = QUESTIONS.filter(q => hist[q.id]?.r === 0).length;
+      const acc = answeredIds.length ? Math.round((correctIds.length / answeredIds.length) * 100) : 0;
+      const chapCount = Object.keys(CHAPTERS).length;
+      const allTarget = Math.min(ALL_SESSION, QUESTIONS.length);
+
+      const chapCards = Object.entries(CHAPTERS).map(([chStr, info]) => {
+        const ch = Number(chStr);
+        const pool = QUESTIONS.filter(q => q.c === ch);
+        const done = pool.filter(q => hist[q.id]?.tries > 0).length;
+        const pct = pool.length ? Math.round((done / pool.length) * 100) : 0;
+        return `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <span>CHƯƠNG ${ch}</span>
+                <span>${done}/${pool.length} câu đã làm</span>
+              </div>
+              <h2>${info.name}</h2>
+              <p>Làm đầy đủ ${pool.length} câu hỏi của chương • ưu tiên câu chưa làm / từng sai.</p>
+              <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+            </div>
+            <button class="primary" onclick="startSession(${ch})" ${pool.length === 0 ? 'disabled' : ''}>
+              Ôn đủ ${pool.length} câu →
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      app.innerHTML = `
+        <section class="hero">
+          <div>
+            <h1>Hệ thống ôn tập Dự án Thương mại điện tử</h1>
+            <p>Đang nạp sẵn <strong>${QUESTIONS.length} câu hỏi</strong>. Chọn chương để làm đủ câu của chương, hoặc chọn <strong>Ôn tập tổng hợp</strong> (${allTarget} câu ngẫu nhiên phủ đều các chương).</p>
+          </div>
+          <div class="stats">
+            <div class="stat-box">
+              <div class="stat-val">${answeredIds.length}/${QUESTIONS.length}</div>
+              <div class="stat-lbl">Đã làm</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${wrongCount}</div>
+              <div class="stat-lbl">Đang sai</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${acc}%</div>
+              <div class="stat-lbl">Độ chính xác</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="banner-box">
+          <div>
+            <div class="card-top" style="margin-bottom:4px;">
+              <span>TỔNG HỢP TẤT CẢ CHƯƠNG</span>
+              <span>Phủ đủ ${chapCount} chương</span>
+            </div>
+            <h2 style="margin:0 0 4px;font-size:19px;">Ôn tập tổng hợp (${allTarget} câu ngẫu nhiên)</h2>
+            <p style="margin:0;color:var(--muted);font-size:13.5px;">Phân bổ đều theo từng chương và chủ đề, ưu tiên câu chưa làm hoặc từng làm sai.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="warn" onclick="startSession('wrong')" ${wrongCount === 0 ? 'disabled' : ''}>
+              Ôn ${wrongCount} câu sai
+            </button>
+            <button class="primary" onclick="startSession('all')" ${QUESTIONS.length === 0 ? 'disabled' : ''}>
+              Bắt đầu ôn ${allTarget} câu →
+            </button>
+          </div>
+        </section>
+
+        <section class="grid">${chapCards}</section>
+      `;
+    }
+
+    function renderQuiz() {
+      const q = state.items[state.idx];
+      if (!q) { renderResult(); return; }
+
+      const picked = state.answers[q.id];
+      const hasAnswered = picked !== undefined;
+      const answeredCount = Object.keys(state.answers).length;
+
+      const optsHtml = q.opts.map((text, i) => {
+        let cls = 'opt-btn';
+        if (hasAnswered) {
+          if (i === q.ans) cls += ' correct';
+          else if (i === picked) cls += ' wrong';
         }
+        return `
+          <button class="${cls}" onclick="selectAnswer(${i})" ${hasAnswered ? 'disabled' : ''}>
+            <span class="opt-key">${LETTERS[i]}</span>
+            <span>${text}</span>
+          </button>
+        `;
+      }).join('');
 
-        function checkAnswer(qIdx, selectedIdx) {
-            if (answeredQuestions.has(qIdx)) return;
-            answeredQuestions.add(qIdx);
+      const expHtml = hasAnswered
+        ? `<div class="explain">
+             <strong>${picked === q.ans ? 'Chính xác!' : 'Chưa đúng — Đáp án đúng là ' + LETTERS[q.ans] + '.'}</strong>
+             ${q.ex ? `<div style="margin-top:6px;">${q.ex}</div>` : ''}
+           </div>`
+        : '';
 
-            const correctIdx = QUESTIONS[qIdx].ans;
-            const selectedBtn = document.getElementById(`btn-${qIdx}-${selectedIdx}`);
-            const correctBtn = document.getElementById(`btn-${qIdx}-${correctIdx}`);
-            const feedback = document.getElementById(`feedback-${qIdx}`);
+      app.innerHTML = `
+        <section class="quiz-box">
+          <div class="quiz-meta">
+            <span>${state.title}</span>
+            <span>Câu ${state.idx + 1} / ${state.items.length} • Đã trả lời ${answeredCount}/${state.items.length}</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--primary);font-weight:600;margin-bottom:6px;">
+            Chương ${q.c} • ${q.t}
+          </div>
+          <h2 class="q-title">${q.q}</h2>
+          <div class="opts">${optsHtml}</div>
+          ${expHtml}
+          <div class="quiz-nav">
+            <div style="display:flex;gap:8px;">
+              <button onclick="goPrev()" ${state.idx === 0 ? 'disabled' : ''}>← Câu trước</button>
+              <button onclick="goNext()" ${state.idx >= state.items.length - 1 ? 'disabled' : ''}>Câu tiếp →</button>
+            </div>
+            <button class="primary" onclick="renderResult()">Nộp & xem kết quả</button>
+          </div>
+        </section>
+      `;
+    }
 
-            feedback.classList.remove('hidden');
+    function renderResult() {
+      const total = state.items.length;
+      let correct = 0;
+      state.items.forEach(q => {
+        if (state.answers[q.id] === q.ans) correct++;
+      });
+      const pct = total ? Math.round((correct / total) * 100) : 0;
 
-            if (selectedIdx === correctIdx) {
-                selectedBtn.classList.add('correct');
-                correctScore++;
-                document.getElementById('correct-count').innerText = correctScore;
-                feedback.innerText = "✓ Chính xác!";
-                feedback.className = "mt-6 ml-16 font-bold text-green-600 italic";
-            } else {
-                selectedBtn.classList.add('wrong');
-                correctBtn.classList.add('correct');
-                wrongScore++;
-                document.getElementById('wrong-count').innerText = wrongScore;
-                feedback.innerText = "✗ Sai rồi! Đáp án đúng là " + String.fromCharCode(65 + correctIdx);
-                feedback.className = "mt-6 ml-16 font-bold text-red-600 italic";
-            }
+      app.innerHTML = `
+        <section class="result-box">
+          <div style="font-size:13px;color:var(--muted);font-weight:600;">${state.title}</div>
+          <div class="score-big">${correct} / ${total} (${pct}%)</div>
+          <p style="color:var(--muted);margin:0 0 20px;">Bạn có thể làm lại lượt mới hoặc quay về trang chủ chọn chế độ khác.</p>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button class="primary" onclick="startSession('${state.mode}')">Làm lượt mới</button>
+            <button onclick="goHome()">Về trang chủ</button>
+          </div>
+        </section>
+      `;
+    }
 
-            QUESTIONS[qIdx].options.forEach((_, i) => {
-                const btn = document.getElementById(`btn-${qIdx}-${i}`);
-                if (i !== selectedIdx && i !== correctIdx) {
-                    btn.style.opacity = "0.5";
-                }
-                btn.style.cursor = "default";
-            });
-        }
+    function goHome() { state.view = 'home'; render(); }
+    function goPrev() { if (state.idx > 0) { state.idx--; render(); } }
+    function goNext() { if (state.idx < state.items.length - 1) { state.idx++; render(); } }
 
-        // Xáo trộn ngẫu nhiên thứ tự câu hỏi (Fisher–Yates)
-        function shuffleQuestions() {
-            for (let i = QUESTIONS.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [QUESTIONS[i], QUESTIONS[j]] = [QUESTIONS[j], QUESTIONS[i]];
-            }
-        }
+    function render() {
+      if (state.view === 'home') renderHome();
+      else if (state.view === 'quiz') renderQuiz();
+      else renderResult();
+    }
 
-        function startQuiz() {
-            shuffleQuestions();
-            correctScore = 0;
-            wrongScore = 0;
-            answeredQuestions.clear();
-            document.getElementById('correct-count').innerText = 0;
-            document.getElementById('wrong-count').innerText = 0;
-            renderQuiz();
-        }
+    document.getElementById('btnHome').addEventListener('click', goHome);
+    document.getElementById('btnWrong').addEventListener('click', () => startSession('wrong'));
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (confirm('Xóa toàn bộ lịch sử làm bài đã lưu trên trình duyệt?')) {
+        Store.clear();
+        render();
+      }
+    });
 
-        function restartQuiz() {
-            startQuiz();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+    const modal = document.getElementById('formulaModal');
+    const formulaList = document.getElementById('formulaList');
+    document.getElementById('btnFormulas').addEventListener('click', () => {
+      formulaList.innerHTML = FORMULAS.map(f => `
+        <div class="formula-item">
+          <strong>${f.title}</strong>
+          <code class="formula-code">${f.eq}</code>
+          <div style="font-size:13px;color:var(--muted);">${f.note}</div>
+        </div>
+      `).join('');
+      modal.classList.add('open');
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
 
-        window.onload = startQuiz;
-    </script>
+    document.addEventListener('keydown', (e) => {
+      if (state.view !== 'quiz') return;
+      const k = e.key.toUpperCase();
+      const mapKey = { '1': 0, 'A': 0, '2': 1, 'B': 1, '3': 2, 'C': 2, '4': 3, 'D': 3 };
+      if (k in mapKey) selectAnswer(mapKey[k]);
+      else if (e.key === 'ArrowRight' || e.key === 'Enter') goNext();
+      else if (e.key === 'ArrowLeft') goPrev();
+    });
+
+    render();
+  </script>
 </body>
 </html>
